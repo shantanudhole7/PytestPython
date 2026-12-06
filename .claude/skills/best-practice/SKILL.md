@@ -511,4 +511,5 @@ When reviewing or generating code, check that:
 - Every test has a `description` marker, a `ui`/`api` marker, one severity marker, and the one-line
   reporting-labs docstring; all markers are registered in `pytest.ini`.
 - Logical steps are marked with `log_information("...")`.
+- On a pull request, every AI review comment (`.github/workflows/ai-review.yml`) is fixed or answered.
 - PASS/FAIL lines go through `Assertion.logger_info` / `logger_error`, once per check.

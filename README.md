@@ -33,7 +33,10 @@ timestamped logs and HTML reports for every run, and an optional email with the 
 PytestPython/
 ├── .claude/skills/
 │   ├── best-practice/SKILL.md      # Coding standards (applied by Claude Code automatically)
-│   └── test-review/SKILL.md        # /test-review: reviews test files against the standards
+│   └── test-review/SKILL.md        # /test-review: reviews the code against the standards
+├── .github/
+│   ├── CODEOWNERS                  # Every pull request needs the code owner's review
+│   └── workflows/ai-review.yml     # AI review of every pull request (inline comments)
 ├── api/                            # API request classes
 │   ├── api_base.py                 # ApiBase: send + log requests, load JSON payloads from data/
 │   ├── login_api.py                # LoginApi
@@ -415,8 +418,11 @@ local variables prefixed with `_`, no locators or hardcoded values in tests, and
 
 - **best-practices**: the project's coding standards (layout, naming, data, locators, page objects,
   fixtures, API layer, assertions, waits). Claude Code applies it automatically when writing or changing code.
-- **test-review**: reviews test files against those standards. Run `/test-review` for all tests, or
-  `/test-review tests/ui/test_login_page.py` for one file.
+- **test-review**: reviews tests, page objects, API classes, fixtures and utilities against those standards. Run
+  `/test-review` for everything, or `/test-review tests/ui/test_login_page.py` for one file.
+- **Pull request review**: every pull request that changes code gets `/test-review` automatically on its changed
+  files (`.github/workflows/ai-review.yml`), posted as inline comments plus a summary with the verdict. Fix or answer
+  every comment; the review is advisory, and the tests and the code owner's review decide.
 
 ---
 
