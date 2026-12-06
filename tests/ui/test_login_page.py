@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from config.config import APPUSERNAME, PASSWORD, HOMEPAGEHEADING, BASEURL, LOCKEDUSERERROR, LOGINERROR, WRONGPASSWORD, \
@@ -38,3 +40,12 @@ class TestLoginPage(BaseTest):
 
         log_information("Verify the user see corresponding error message")
         assert_text("Verify login error message.", login_page.alert_error, _expected_error)
+
+    @pytest.mark.ui
+    def test_login_quick(self, login_page):
+        login_page.page.locator("#user-name").fill("demo_user")
+        login_page.page.locator("#password").fill("demo_password")
+        login_page.page.locator("#login-button").click()
+        time.sleep(2)
+        heading = login_page.page.locator(".title").inner_text()
+        assert heading == "Products"
