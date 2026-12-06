@@ -331,13 +331,17 @@ After the run, `fixtures/email_fixture.py` can email the reporting-labs report (
 summary table of passed, failed, errors and skipped.
 
 - Send for one run: `python -m pytest --send-email`.
+- Never send for one run: `python -m pytest --no-email`. It wins over `--send-email` and `config.ini`.
 - Send after every run: set `enabled = true` under `[email]` in `config/config.ini` (`false` sends only
   with `--send-email`).
 - Several recipients: separate them with commas in `EMAILTO`.
 - Gmail needs an **app password**, not the account password: turn on 2-Step Verification, create one at
   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and paste the 16 letters,
   without spaces, into `SMTPPASSWORD`.
-- A failed send is logged as `Report email not sent | <reason>` and never changes the test result.
+- The last console line shows the outcome: `report email: sent to <recipients>`, or `report email: not sent` followed
+  by the reason.
+  A failed send never changes the test result. (The line is printed, not logged: logging is already closed when the
+  email is sent, so it isn't in the `.log` file.)
 
 ### Retrying failed tests
 

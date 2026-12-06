@@ -1,8 +1,9 @@
 """
 Email the reporting-labs report (PDF and HTML) once a run has finished and the report has been written.
 
-Switched on per run with --send-email, or for every run with EMAILENABLED=true in .env.
-SMTP settings and recipients come from .env through config/config.py.
+Switched on per run with --send-email, or for every run with [email] enabled in config.ini.
+SMTP host and port come from config.ini; the SMTP user, password, sender and recipients come from .env (both
+through config/config.py).
 """
 import html
 import smtplib
@@ -13,7 +14,6 @@ from email.message import EmailMessage
 from pathlib import Path
 import pytest
 from config.config import EMAILENABLED, SMTPHOST, SMTPPORT, SMTPUSER, SMTPPASSWORD, EMAILFROM, EMAILTO
-from fixtures.logging_fixture import logger
 
 _MAX_ATTACHMENT_MB = 20
 _REPORT_DIR = "reporting-labs"
@@ -22,13 +22,16 @@ _RUN = {"start": time.time(), "exit_status": None}
 
 def pytest_addoption(parser):
     """
-    Add the --send-email option.
+    Add the --send-email and --no-email options.
 
     Args:
         parser: pytest command-line parser.
     """
     parser.addoption("--send-email", action="store_true", default=False,
                      help="Email the reporting-labs report to EMAILTO when the run finishes.")
+
+    parser.addoption("--no-email", action="store_true", default=False,
+                     help="Never email the report for this run (overrides --send-email and config.ini).")
 
 
 def pytest_sessionfinish(exitstatus):
@@ -52,6 +55,9 @@ def pytest_unconfigure(config):
     """
     if hasattr(config, "workerinput"):
         return
+    if config.getoption("--no-email"):
+        _print_status(config, "not sent (--no-email)")
+        return
     if not (config.getoption("--send-email", default=False) or EMAILENABLED):
         return
 
@@ -60,15 +66,15 @@ def pytest_unconfigure(config):
                                             ("SMTPPASSWORD", SMTPPASSWORD), ("EMAILTO", _recipients)]
                 if not _value]
     if _missing:
-        logger.warning(f"Report email not sent | Missing in .env: {', '.join(_missing)}")
+        _print_status(config, f"not sent, missing settings: {', '.join(_missing)} (see .env and config.ini)")
         return
 
     try:
         _message = build_report_email(config, _recipients)
         _send(_message)
-        logger.info(f"Report email sent to {', '.join(_recipients)}")
+        _print_status(config, f"sent to {', '.join(_recipients)}")
     except Exception as error:
-        logger.warning(f"Report email not sent | {type(error).__name__}: {error}")
+        _print_status(config, f"not sent, {type(error).__name__}: {error}")
 
 
 def _run_counts(config) -> dict:
@@ -102,6 +108,7 @@ def _reporting_labs_files(config) -> list[Path]:
     _folder = Path(config.rootpath) / _REPORT_DIR
     _files = [_folder / "report.pdf", _folder / "index.html"]
     return [_file for _file in _files if _file.is_file() and _file.stat().st_mtime >= _RUN["start"]]
+
 
 def _summary_table(rows: list[tuple]) -> str:
     """
@@ -221,3 +228,14 @@ def _send(message: EmailMessage):
             _server.starttls(context=_context)
             _server.login(SMTPUSER, SMTPPASSWORD)
             _server.send_message(message)
+
+
+def _print_status(config, message: str):
+    """
+    Print an email status line. pytest's log handlers are closed by pytest_unconfigure, so logger can't be used.
+
+    Args:
+        config: pytest config object.
+        message: Status text, printed after "report email: ".
+    """
+    config.get_terminal_writer().line(f"report email: {message}")
