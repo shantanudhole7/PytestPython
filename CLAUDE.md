@@ -8,7 +8,8 @@ report code.
 - Full architecture, fixtures and examples: `README.md`. Read it before large changes.
 - Coding standards: the `best-practices` skill (`.claude/skills/best-practice/SKILL.md`). Follow it for every test, page
   object, API class, POJO, fixture or locator.
-- Reviews: `/test-review` (all tests) or `/test-review <file>`.
+- Reviews: `/test-review` (all tests and framework code) or `/test-review <file>`. Every pull request also gets it
+  automatically on its changed files (`.github/workflows/ai-review.yml`).
 
 ## Rules for Claude (most important)
 
@@ -50,6 +51,7 @@ report code.
 - `config/config.ini` non-secret settings; `config/config.py` exposes UPPERCASE constants; `.env` secrets only
 - `tests/ui/`, `tests/api/`, `tests/base_test.py` (`BaseTest` + `log_information` and `assert_*` helpers)
 - `utils/Assertions/assertion.py` PASS/FAIL logging
+- `.github/workflows/ai-review.yml` AI review of every pull request (see Gotchas); `.github/CODEOWNERS` code owner
 - Generated, never edit: `reports/<timestamp>/`, `reporting-labs/`, `reporting-labs.history.json`
 
 ## Conventions (summary; the skill has the full detail)
@@ -83,6 +85,15 @@ report code.
 - A failed report email is only logged as a warning and never fails the run.
 - A failed test is reported as RERUN and retried only after all tests have run, with fresh fixtures (new browser, new
   API login). Code that depends on test order or shared state must survive a test running again at the end.
+- Every pull request that changes code (`tests/`, `pages/`, `api/`, `pojo/`, `fixtures/`, `utils/`, `data/`, `config/`,
+  `conftest.py`, `pytest.ini`) gets an AI review: `/test-review` on the changed files, posted by `github-actions[bot]`
+  as inline comments plus one summary with the verdict. It is advisory: the tests and the code owner's review decide.
+  Drafts are skipped, and a new push cancels the running review.
+- The AI review never runs pytest (its tools are read-only plus PR comments), so it never sends the report email.
+- It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret (Settings → Secrets and variables → Actions, created with
+  `claude setup-token`); without it the job fails with "Environment variable validation failed". Each run uses the
+  Claude subscription. Pull requests from forks get no secrets, so they get no review.
+- The review reads CLAUDE.md and the skills from the PR's branch: a changed rule applies in CI only once pushed.
 
 ## Decisions log
 
@@ -95,3 +106,7 @@ Add one line per decision so future sessions keep it.
   immediately as pytest-rerunfailures does.
 - 2026-11-02: PracticePage widget tests share the practice_page fixture in fixtures/page_fixture.py instead of per-file
   url overrides.
+- 2026-12-06: Every pull request gets an AI review (`.github/workflows/ai-review.yml`, the same design as
+  RestApiFramework): `/test-review` on the changed files, posted as inline comments. It is advisory. `test-review` now
+  covers the whole framework (tests, page objects, API classes, fixtures, utilities), gives no score, and ends with a
+  verdict defined by rule. Tried on a demo PR with 8 planted issues: all 8 found in 46 seconds.
