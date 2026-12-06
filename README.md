@@ -338,7 +338,8 @@ summary table of passed, failed, errors and skipped.
 - Gmail needs an **app password**, not the account password: turn on 2-Step Verification, create one at
   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and paste the 16 letters,
   without spaces, into `SMTPPASSWORD`.
-- The last console line shows the outcome: `report email: sent to <recipients>`, or `report email: not sent (<reason>)`.
+- The last console line shows the outcome: `report email: sent to <recipients>`, or `report email: not sent` followed
+  by the reason.
   A failed send never changes the test result. (The line is printed, not logged: logging is already closed when the
   email is sent, so it isn't in the `.log` file.)
 

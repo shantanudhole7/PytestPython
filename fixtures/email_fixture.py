@@ -231,5 +231,11 @@ def _send(message: EmailMessage):
 
 
 def _print_status(config, message: str):
-    """Print an email status line; pytest's log handlers are gone by pytest_unconfigure."""
+    """
+    Print an email status line. pytest's log handlers are closed by pytest_unconfigure, so logger can't be used.
+
+    Args:
+        config: pytest config object.
+        message: Status text, printed after "report email: ".
+    """
     config.get_terminal_writer().line(f"report email: {message}")
