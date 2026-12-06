@@ -51,7 +51,8 @@ report code.
 - `config/config.ini` non-secret settings; `config/config.py` exposes UPPERCASE constants; `.env` secrets only
 - `tests/ui/`, `tests/api/`, `tests/base_test.py` (`BaseTest` + `log_information` and `assert_*` helpers)
 - `utils/Assertions/assertion.py` PASS/FAIL logging
-- `.github/workflows/ai-review.yml` AI review of every pull request (see Gotchas); `.github/CODEOWNERS` code owner
+- `.github/workflows/ai-review.yml` AI review of every pull request (see Gotchas); `.github/CODEOWNERS` code owner;
+  `.github/pull_request_template.md` the pull request description sections GitHub pre-fills
 - Generated, never edit: `reports/<timestamp>/`, `reporting-labs/`, `reporting-labs.history.json`
 
 ## Conventions (summary; the skill has the full detail)
@@ -71,6 +72,16 @@ report code.
   `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`.
 - New markers must be registered in `pytest.ini` (`--strict-markers` is on).
 - `config.ini` values are written without quotes.
+
+## Git workflow
+
+- Every change goes through a `<type>/<name>` branch (`feature`, `refactor`, `fix`, `docs`, `chore`) and a pull request
+  into `main`; one topic per branch.
+- Pull request descriptions: **Summary**, **Why**, **Changes**, **How to verify** (only what was actually run) and
+  **Notes**, pre-filled from `.github/pull_request_template.md`.
+- Pull requests are squash-merged (the only merge option on GitHub), and GitHub deletes the remote branch. Then
+  locally `git switch main`, `git pull`, `git branch -D <type>/<name>`: `-D`, because the squash commit is new, so Git
+  can't see the branch as merged. Before `-D`, `git diff main <type>/<name>` prints nothing when nothing would be lost.
 
 ## Gotchas
 
@@ -110,3 +121,7 @@ Add one line per decision so future sessions keep it.
   RestApiFramework): `/test-review` on the changed files, posted as inline comments. It is advisory. `test-review` now
   covers the whole framework (tests, page objects, API classes, fixtures, utilities), gives no score, and ends with a
   verdict defined by rule. Tried on a demo PR with 8 planted issues: all 8 found in 46 seconds.
+- 2026-12-06: Pull requests are squash-merged (the only merge option on GitHub; the remote branch is deleted
+  automatically), so `main` has one commit per pull request; local branches are deleted with `git branch -D`. Pull
+  request descriptions use Summary, Why, Changes, How to verify and Notes, pre-filled from
+  `.github/pull_request_template.md`.
