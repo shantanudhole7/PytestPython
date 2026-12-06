@@ -36,6 +36,7 @@ PytestPython/
 │   └── test-review/SKILL.md        # /test-review: reviews the code against the standards
 ├── .github/
 │   ├── CODEOWNERS                  # Every pull request needs the code owner's review
+│   ├── pull_request_template.md    # The description sections every pull request starts with
 │   └── workflows/ai-review.yml     # AI review of every pull request (inline comments)
 ├── api/                            # API request classes
 │   ├── api_base.py                 # ApiBase: send + log requests, load JSON payloads from data/
@@ -411,6 +412,28 @@ class TestCartPage(BaseTest):
 Conventions: files `test_<page_name>.py`, classes `Test<PageName>(BaseTest)`, methods `test_<behaviour>`,
 local variables prefixed with `_`, no locators or hardcoded values in tests, and no `time.sleep()` or
 `wait_for_timeout()`. The full standard is in `.claude/skills/best-practice/SKILL.md`.
+
+---
+
+## Contributing
+
+Every change goes through a `<type>/<name>` branch (`feature`, `refactor`, `fix`, `docs`, `chore`) and a pull request
+into `main`, reviewed by the code owner and, for code changes, by the automatic AI review.
+
+```bash
+git switch main
+git pull
+git switch -c <type>/<name>
+git push -u origin <type>/<name>
+# make changes, then
+git add <files>
+git commit -m "Add <what changed>"
+git push
+```
+
+GitHub pre-fills the pull request description from `.github/pull_request_template.md`: **Summary**, **Why**,
+**Changes**, **How to verify** (only what you actually ran) and **Notes**. Pull requests are squash-merged; afterwards
+delete the local branch with `git switch main`, `git pull`, `git branch -D <type>/<name>`.
 
 ---
 
