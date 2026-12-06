@@ -40,8 +40,8 @@ report code.
 - One test: `python -m pytest tests/ui/test_login_page.py::TestLoginPage::test_valid_user_login`
 - Other browser: `--web-browser firefox` (`chromium` default, `firefox`, `webkit`)
 - Email the report for one run: `--send-email`
-- No report email for one run: `--no-email` (wins over `--send-email` and `config.ini`); use it for runs that only
-  check the framework, e.g. `python -m pytest tests/conventions --no-email --retries 0`
+- No report email for one run: `--no-email` (wins over `--send-email` and `config.ini`); use it for runs that don't
+  need the report emailed, e.g. a single test while developing
 
 ## Layout
 
@@ -130,6 +130,5 @@ Add one line per decision so future sessions keep it.
   automatically), so `main` has one commit per pull request; local branches are deleted with `git branch -D`. Pull
   request descriptions use Summary, Why, Changes, How to verify and Notes, pre-filled from
   `.github/pull_request_template.md`.
-- 2026-12-06: `--no-email` turns the report email off for one run, overriding `--send-email` and `config.ini`; CI and
-  framework-only runs (convention tests) use it. The email status is printed with the terminal writer, because
-  logging is closed in `pytest_unconfigure`.
+- 2026-12-06: `--no-email` turns the report email off for one run, overriding `--send-email` and `config.ini`. The
+  email status is printed with the terminal writer, because logging is closed in `pytest_unconfigure`.

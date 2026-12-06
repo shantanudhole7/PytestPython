@@ -2,7 +2,8 @@
 Email the reporting-labs report (PDF and HTML) once a run has finished and the report has been written.
 
 Switched on per run with --send-email, or for every run with [email] enabled in config.ini.
-SMTP settings and recipients come from .env through config/config.py.
+SMTP host and port come from config.ini; the SMTP user, password, sender and recipients come from .env (both
+through config/config.py).
 """
 import html
 import smtplib
@@ -65,7 +66,7 @@ def pytest_unconfigure(config):
                                             ("SMTPPASSWORD", SMTPPASSWORD), ("EMAILTO", _recipients)]
                 if not _value]
     if _missing:
-        _print_status(config, f"not sent, missing in .env: {', '.join(_missing)}")
+        _print_status(config, f"not sent, missing settings: {', '.join(_missing)} (see .env and config.ini)")
         return
 
     try:
