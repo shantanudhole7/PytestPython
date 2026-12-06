@@ -40,6 +40,8 @@ report code.
 - One test: `python -m pytest tests/ui/test_login_page.py::TestLoginPage::test_valid_user_login`
 - Other browser: `--web-browser firefox` (`chromium` default, `firefox`, `webkit`)
 - Email the report for one run: `--send-email`
+- No report email for one run: `--no-email` (wins over `--send-email` and `config.ini`); use it for runs that only
+  check the framework, e.g. `python -m pytest tests/conventions --no-email --retries 0`
 
 ## Layout
 
@@ -93,7 +95,10 @@ report code.
 - Browsers run headed with `slow_mo=300` (`[browser]` in `config.ini`).
 - API: `auth` is session-scoped (one login per run). Products from `create_product` are deleted after the test; mark
   `skip_teardown` when the test deletes them itself.
-- A failed report email is only logged as a warning and never fails the run.
+- The report email's outcome is printed as the console's last line, `report email: sent to …` / `not sent (…)`; a
+  failed send never fails the run.
+- Hooks in `pytest_unconfigure` (the report email) can't log: pytest's log handlers are already closed there, so
+  `logger` calls print nothing and miss the `.log` file. Print status lines with `config.get_terminal_writer().line()`.
 - A failed test is reported as RERUN and retried only after all tests have run, with fresh fixtures (new browser, new
   API login). Code that depends on test order or shared state must survive a test running again at the end.
 - Every pull request that changes code (`tests/`, `pages/`, `api/`, `pojo/`, `fixtures/`, `utils/`, `data/`, `config/`,
@@ -125,3 +130,6 @@ Add one line per decision so future sessions keep it.
   automatically), so `main` has one commit per pull request; local branches are deleted with `git branch -D`. Pull
   request descriptions use Summary, Why, Changes, How to verify and Notes, pre-filled from
   `.github/pull_request_template.md`.
+- 2026-12-06: `--no-email` turns the report email off for one run, overriding `--send-email` and `config.ini`; CI and
+  framework-only runs (convention tests) use it. The email status is printed with the terminal writer, because
+  logging is closed in `pytest_unconfigure`.
