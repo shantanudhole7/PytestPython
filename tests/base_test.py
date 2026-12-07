@@ -1,8 +1,9 @@
 from playwright.sync_api import expect
 from fixtures.logging_fixture import logger
 from pages.core.base_element import BaseElement
-from pages.core.radio import Radio
 from utils.Assertions.assertion import Assertion
+
+_NO_VIOLATIONS = "no violations"  # a module-level constant, used twice
 
 
 def log_information(description: str):
@@ -84,6 +85,13 @@ def assert_hidden(description: str, element):
     Call assert_hidden method of BaseTest class
     """
     BaseTest().assert_hidden(description=description, element=element)
+
+
+def assert_no_violations(description: str, violations: list[str]):
+    """
+    Call assert_no_violations method of BaseTest class
+    """
+    BaseTest().assert_no_violations(description=description, violations=violations)
 
 
 class BaseTest(Assertion):
@@ -288,3 +296,17 @@ class BaseTest(Assertion):
             Assertion.logger_error(description, "hidden", "visible")
             raise e
         self.assert_equal(description, True, element.is_hidden())
+
+    def assert_no_violations(self, description: str, violations: list[str]):
+        """
+        Assert that a check found no violations. On failure the FAIL line shows how many there are, one per line,
+        so every problem is visible in one run.
+
+        Args:
+            description: What is being verified, e.g. "Verify every test has its markers."
+            violations: One string per violation, e.g.
+                "tests/ui/test_login_page.py:44 test_login_quick: no severity marker".
+        """
+        _actual = _NO_VIOLATIONS if not violations else (
+                f"{len(violations)} violation(s):\n  - " + "\n  - ".join(violations))
+        self.assert_equal(description, _NO_VIOLATIONS, _actual)
