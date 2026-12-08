@@ -1,6 +1,7 @@
 """Utilities for discovering and parsing UI and API test files."""
 
 import ast
+from collections.abc import Iterator
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -66,7 +67,7 @@ def find_test_methods(tree: ast.Module) -> list[tuple[ast.ClassDef, ast.Function
     return _methods
 
 
-def _marker_name(decorator: ast.expr) -> str | None:
+def marker_name(decorator: ast.expr) -> str | None:
     """
     Extract a pytest marker name from a decorator.
 
@@ -101,7 +102,7 @@ def markers(function: ast.FunctionDef) -> set[str]:
     return {
         _name
         for _decorator in function.decorator_list
-        if (_name := _marker_name(_decorator))
+        if (_name := marker_name(_decorator))
     }
 
 
@@ -117,7 +118,7 @@ def marker_argument(function: ast.FunctionDef, name: str) -> str | None:
         str | None: First string argument, or None if unavailable.
     """
     for _decorator in function.decorator_list:
-        if isinstance(_decorator, ast.Call) and _marker_name(_decorator) == name and _decorator.args:
+        if isinstance(_decorator, ast.Call) and marker_name(_decorator) == name and _decorator.args:
             _argument = _decorator.args[0]
             if isinstance(_argument, ast.Constant) and isinstance(_argument.value, str):
                 return _argument.value
@@ -135,6 +136,59 @@ def location(path: Path, node: ast.AST) -> str:
     Returns:
         str: Location in the format tests/ui/test_x.py:44.
     """
-    _relative_path = path.resolve().relative_to(_PROJECT_ROOT.resolve())
+    return f"{relative_path(path)}:{node.lineno}"
 
-    return f"{_relative_path.as_posix()}:{node.lineno}"
+
+def find_all_tests() -> Iterator[tuple[Path, ast.ClassDef, ast.FunctionDef]]:
+    """
+    Yield every test method in every UI and API test file.
+
+    Returns:
+        Iterator[tuple[Path, ast.ClassDef, ast.FunctionDef]]: The file, the class and the method of each test.
+    """
+    for _path in find_test_files():
+        for _class, _method in find_test_methods(parse(_path)):
+            yield _path, _class, _method
+
+
+def assigned_names(target: ast.expr) -> list[ast.Name]:
+    """
+    Return the local variable names a target creates: a name, or the names inside a tuple/list unpacking.
+
+    Args:
+        target: Target AST node.
+
+    Returns:
+        list[ast.Name]: The local variable names.
+    """
+    if isinstance(target, ast.Name):
+        return [target]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return [_name for _element in target.elts for _name in assigned_names(_element)]
+    if isinstance(target, ast.Starred):
+        return assigned_names(target.value)
+    return []      # self.x = …, data["k"] = …: not a new local variable
+
+
+def find_python_files() -> list[Path]:
+    """
+    Find every Python file in the UI and API test directories, whatever its name.
+
+    Returns:
+        list[Path]: Sorted paths of all .py files, except __init__.py.
+    """
+    return sorted(_path for _directory in _TEST_DIRECTORIES for _path in _directory.rglob("*.py")
+                  if _path.name != "__init__.py")
+
+
+def relative_path(path: Path) -> str:
+    """
+    Return a path relative to the project root, with forward slashes, e.g. tests/ui/test_x.py.
+
+    Args:
+        path: Any path inside the project.
+
+    Returns:
+        str: The project-relative path.
+    """
+    return path.resolve().relative_to(_PROJECT_ROOT.resolve()).as_posix()
