@@ -39,7 +39,7 @@ class TestE2EScenarioPage(BaseTest):
         _checkout_information_page = _cart_page.click_checkout()
         return _checkout_information_page
 
-    @pytest.mark.description("E2E Scenario: Verify the complete checkout process from login to order completion.")
+    @pytest.mark.description("Verify the complete checkout process from login to order completion.")
     @pytest.mark.ui
     @pytest.mark.e2e
     @pytest.mark.blocker
@@ -58,7 +58,7 @@ class TestE2EScenarioPage(BaseTest):
                     self.SUCCESS_MESSAGE)
         assert_displayed("Verify that Back Home Button Displayed", _checkout_complete_page.btn_back_home)
 
-    @pytest.mark.description("E2E Scenario: Verify Error messages on Checkout page")
+    @pytest.mark.description("Verify Error messages on Checkout page")
     @pytest.mark.parametrize("_first_name,_last_name, _zip_code, _error_text",
                              [("", LAST_NAME, ZIP_POSTAL_CODE, FIRST_NAME_ERROR_MESSAGE),
                               (FIRST_NAME, "", ZIP_POSTAL_CODE, LAST_NAME_ERROR_MESSAGE),
