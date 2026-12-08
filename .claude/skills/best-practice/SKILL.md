@@ -354,7 +354,11 @@ Every test has:
 - a type marker (`ui` or `api`) and one severity marker (`blocker`, `critical`, `major`, `minor`, `trivial`);
 - area or kind markers where they apply (`e2e`, `dialog`, `windows`, `negative`, `smoke`, `regression`);
 - a one-line docstring with the reporting-labs metadata, and nothing else in it:
-  `"""@priority P1 @owner <name> @feature <area>"""`.
+  `"""@priority P1 @owner <name> @feature <area>"""`, with a priority from P1 to P5.
+
+These rules are for `tests/ui/` and `tests/api/`, and `tests/conventions/test_convention.py` checks them. Convention
+tests in `tests/conventions/` carry the `convention` marker instead, and report with
+`assert_no_violations(description, violations)`, one violation per line.
 
 ```python
 import pytest
@@ -511,5 +515,6 @@ When reviewing or generating code, check that:
 - Every test has a `description` marker, a `ui`/`api` marker, one severity marker, and the one-line
   reporting-labs docstring; all markers are registered in `pytest.ini`.
 - Logical steps are marked with `log_information("...")`.
+- The convention tests pass: `python -m pytest tests/conventions --no-email --retries 0`.
 - On a pull request, every AI review comment (`.github/workflows/ai-review.yml`) is fixed or answered.
 - PASS/FAIL lines go through `Assertion.logger_info` / `logger_error`, once per check.
