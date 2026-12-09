@@ -18,10 +18,9 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify every test has a description, exactly one layer and one severity marker.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_every_test_has_its_markers(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
 
         for _path, _class, _method in find_all_tests():
@@ -53,10 +52,9 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify every test has the required reporting docstring.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_every_test_has_the_reporting_docstring(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
         _pattern = re.compile(r"@priority P[1-5] @owner \S+ @feature \S+")
         for _path, _class, _method in find_all_tests():
@@ -71,10 +69,9 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify no test uses bare assert statements instead of framework helpers.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_no_bare_assert(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = [
             f"{location(_path, _node)} {_method.name}: bare assert; "
             "use the tests.base_test helpers"
@@ -87,20 +84,20 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify no test uses hard waits such as sleep or wait_for_timeout.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_no_hard_waits(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
         _forbidden_methods = {"sleep", "wait_for_timeout"}
         for _path, _class, _method in find_all_tests():
             for _node in ast.walk(_method):
                 if not isinstance(_node, ast.Call):
                     continue
-                if isinstance(_node.func, ast.Attribute) and _node.func.attr in _forbidden_methods:
+                _called = _node.func.attr if isinstance(_node.func, ast.Attribute) else getattr(_node.func, "id", "")
+                if _called in _forbidden_methods:
                     _violations.append(
                         f"{location(_path, _node)} {_method.name}: "
-                        f"uses hard wait '{_node.func.attr}'; "
+                        f"uses hard wait '{_called}'; "
                         "use Playwright auto-waiting or explicit conditions"
                     )
 
@@ -108,10 +105,9 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify locator definitions and direct selector queries stay outside test methods.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_no_locators_in_tests(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
         _forbidden_methods = {"locator", "query_selector", "query_selector_all"}
         for _path, _class, _method in find_all_tests():
@@ -129,17 +125,18 @@ class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify local variables in test methods start with an underscore.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_local_variables_start_with_underscore(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
         for _path, _class, _method in find_all_tests():
             for _node in ast.walk(_method):
                 if isinstance(_node, ast.Assign):
                     _targets = _node.targets
-                elif isinstance(_node, (ast.AnnAssign, ast.NamedExpr)):
+                elif isinstance(_node, (ast.AnnAssign, ast.NamedExpr, ast.For, ast.AsyncFor, ast.comprehension)):
                     _targets = [_node.target]
+                elif isinstance(_node, (ast.With, ast.AsyncWith)):
+                    _targets = [_item.optional_vars for _item in _node.items if _item.optional_vars]
                 else:
                     continue
                 for _target in _targets:
@@ -152,10 +149,9 @@ class TestConvention(BaseTest):
     @pytest.mark.description(
         "Verify every Python file is named test_*.py, and every test class starts with Test and inherits BaseTest.")
     @pytest.mark.convention
+    @pytest.mark.major
     def test_files_and_classes_follow_the_pattern(self):
-        """
-        @priority P1 @owner Shantanu @feature Convention
-        """
+        """@priority P1 @owner Shantanu @feature Convention"""
         _violations = []
         for _path in find_python_files():
             if not _path.name.startswith("test_"):
