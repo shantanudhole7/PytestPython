@@ -58,7 +58,7 @@ class TestE2EScenarioPage(BaseTest):
                     self.SUCCESS_MESSAGE)
         assert_displayed("Verify that Back Home Button Displayed", _checkout_complete_page.btn_back_home)
 
-    @pytest.mark.description("Verify Error messages on Checkout page")
+    @pytest.mark.description("Verify Error messages on Checkout page.")
     @pytest.mark.parametrize("_first_name,_last_name, _zip_code, _error_text",
                              [("", LAST_NAME, ZIP_POSTAL_CODE, FIRST_NAME_ERROR_MESSAGE),
                               (FIRST_NAME, "", ZIP_POSTAL_CODE, LAST_NAME_ERROR_MESSAGE),
