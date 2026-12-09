@@ -42,6 +42,7 @@ report code.
 - Email the report for one run: `--send-email`
 - No report email for one run: `--no-email` (wins over `--send-email` and `config.ini`); use it for runs that don't
   need the report emailed, e.g. a single test while developing
+- Convention tests (no browser, no API): `python -m pytest tests/conventions --no-email --retries 0`
 
 ## Layout
 
@@ -52,6 +53,8 @@ report code.
 - `fixtures/` pytest plugins registered in `conftest.py` via `pytest_plugins` (tests never import fixture modules)
 - `config/config.ini` non-secret settings; `config/config.py` exposes UPPERCASE constants; `.env` secrets only
 - `tests/ui/`, `tests/api/`, `tests/base_test.py` (`BaseTest` + `log_information` and `assert_*` helpers)
+- `tests/conventions/` convention tests (`test_convention.py`) and `file_reader.py`, which finds and parses the UI and
+  API test files with `ast`
 - `utils/Assertions/assertion.py` PASS/FAIL logging
 - `.github/workflows/ai-review.yml` AI review of every pull request (see Gotchas); `.github/CODEOWNERS` code owner;
   `.github/pull_request_template.md` the pull request description sections GitHub pre-fills
@@ -71,7 +74,9 @@ report code.
   bare `assert` in tests.
 - No `time.sleep()` or `wait_for_timeout()`; rely on auto-waiting and `expect`.
 - Every test has: `@pytest.mark.description("Verify ...")`, `ui` or `api`, one severity marker (`blocker`/`critical`/
-  `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`.
+  `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`
+  with a priority from P1 to P5. Convention tests (`tests/conventions/`) follow the same format, with the
+  `convention` marker instead of `ui`/`api`; the convention rules check `tests/ui/` and `tests/api/` only.
 - New markers must be registered in `pytest.ini` (`--strict-markers` is on).
 - `config.ini` values are written without quotes.
 
@@ -110,6 +115,12 @@ report code.
   `claude setup-token`); without it the job fails with "Environment variable validation failed". Each run uses the
   Claude subscription. Pull requests from forks get no secrets, so they get no review.
 - The review reads CLAUDE.md and the skills from the PR's branch: a changed rule applies in CI only once pushed.
+- A `.py` file in `tests/ui/` or `tests/api/` not named `test_*.py` is never run by pytest; the convention tests
+  report it.
+- Run convention tests with `--retries 0`: the retry plugin reruns failures after the whole run, and PyCharm's test
+  runner then miscounts the results (the reporting-labs report stays correct).
+- Python imports a module once per console session: restart the Python Console after editing a module you test
+  there, or the old version keeps running.
 
 ## Decisions log
 
@@ -132,3 +143,8 @@ Add one line per decision so future sessions keep it.
   `.github/pull_request_template.md`.
 - 2026-12-06: `--no-email` turns the report email off for one run, overriding `--send-email` and `config.ini`. The
   email status is printed with the terminal writer, because logging is closed in `pytest_unconfigure`.
+- 2026-12-08: The test-file conventions are checked by convention tests (`tests/conventions/test_convention.py`,
+  Python's `ast`, no new dependency): file and class names, markers, the reporting docstring (P1-P5), no bare
+  `assert`, no hard waits, no locators in tests, `_`-prefixed locals. Violations are reported all at once through
+  `assert_no_violations`. Convention tests carry the `convention` marker and are exempt from the UI/API test rules.
+  Every rule was proven with a probe file; the first run found 4 real issues in existing tests.

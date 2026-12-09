@@ -71,6 +71,7 @@ PytestPython/
 │   └── create_product.py           # CreateProduct (to_dict, to_multipart)
 ├── tests/
 │   ├── base_test.py                # BaseTest + log_information and assert_* functions
+│   ├── conventions/                # Convention tests (ast): test_convention.py, file_reader.py
 │   ├── api/test_<name>_api.py      # API tests
 │   └── ui/test_<page_name>.py      # UI tests
 ├── utils/Assertions/assertion.py   # Assertion: logger_info / logger_error (PASS/FAIL lines), assert_equal_logger
@@ -170,6 +171,7 @@ Every marker is registered in `pytest.ini`; `--strict-markers` turns a misspelle
 | Severity | `blocker`, `critical`, `major`, `minor`, `trivial`         | Impact if the test fails                        |
 | Info     | `description("Verify ...")`                                | One-line summary, shown in the log and report   |
 | Cleanup  | `skip_teardown`                                            | Keep API data the test created (no cleanup)     |
+| Checks   | `convention`                                               | Convention tests of the framework's own code    |
 
 ---
 
@@ -291,6 +293,26 @@ in `utils/Assertions/assertion.py` so every line has the same format. The retryi
 | `assert_count(description, element, expected)` | How many elements a locator matches (retries) |
 | `assert_url(description, page, expected_url)`  | The page URL (retries)                        |
 | `assert_http_ok(description, response)`        | An API response with status OK or Created     |
+
+### Convention tests
+
+`tests/conventions/test_convention.py` checks every UI and API test file against the project's rules, so a missing
+marker fails a test run instead of waiting for a review. It reads the files with Python's `ast`
+(`tests/conventions/file_reader.py`): no test is run, no browser opens, no API is called.
+
+| Rule                                          | What it checks                                                           |
+|-----------------------------------------------|--------------------------------------------------------------------------|
+| `test_files_and_classes_follow_the_pattern`   | every file is `test_*.py`; every class is `Test<Name>` and inherits `BaseTest` |
+| `test_every_test_has_its_markers`             | a `description` starting with "Verify", exactly one `ui`/`api`, exactly one severity |
+| `test_every_test_has_the_reporting_docstring` | `@priority P1-P5 @owner <name> @feature <area>`                          |
+| `test_no_bare_assert`                         | checks go through the `tests.base_test` helpers                          |
+| `test_no_hard_waits`                          | no `sleep` or `wait_for_timeout`                                         |
+| `test_no_locators_in_tests`                   | no `locator`, `get_by_*` or `query_selector`: locators live in page objects |
+| `test_local_variables_start_with_underscore`  | local variables in tests start with `_`                                  |
+
+Each rule reports every violation in one run, one per line, with the file, line and test, through
+`assert_no_violations`. Run them with `python -m pytest tests/conventions --no-email --retries 0`. Convention tests
+follow the same format as other tests, with the `convention` marker instead of `ui`/`api`.
 
 ### Logs, reports and screenshots
 

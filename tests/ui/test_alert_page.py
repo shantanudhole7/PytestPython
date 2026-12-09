@@ -22,6 +22,7 @@ class TestAlertPage(BaseTest):
     @pytest.mark.description("Verify the alert message is displayed correctly.")
     @pytest.mark.ui
     @pytest.mark.dialog
+    @pytest.mark.major
     def test_verify_alert_message(self, navigate_url):
         """@priority P2 @owner Shantanu @feature alert"""
         log_information("Navigate to the alert page")
@@ -36,6 +37,7 @@ class TestAlertPage(BaseTest):
     @pytest.mark.description("Verify the confirm message is displayed correctly.")
     @pytest.mark.ui
     @pytest.mark.dialog
+    @pytest.mark.major
     @pytest.mark.parametrize(
         "_is_accept, _expected_message",
         [
