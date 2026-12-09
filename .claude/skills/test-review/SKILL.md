@@ -20,8 +20,8 @@ Review file(s): `$ARGUMENTS`
 If none specified, review `tests/**/test_*.py`, `tests/base_test.py`, `pages/**`, `api/**`, `pojo/**`, `fixtures/**`
 and `utils/**`.
 Review every file passed in. Never review generated files (`reports/`, `reporting-labs/`, `reporting-labs.history.json`).
-Convention tests (`tests/conventions/`) carry the `convention` marker, not `ui`/`api`, a severity marker or the
-reporting-labs docstring rules; don't report those as missing.
+Convention tests (`tests/conventions/`) follow the same test format, with the `convention` marker instead of
+`ui`/`api`; don't report the missing `ui`/`api` marker.
 
 ## Process
 1. Read the best practices skill — it becomes your checklist

@@ -356,8 +356,9 @@ Every test has:
 - a one-line docstring with the reporting-labs metadata, and nothing else in it:
   `"""@priority P1 @owner <name> @feature <area>"""`, with a priority from P1 to P5.
 
-These rules are for `tests/ui/` and `tests/api/`, and `tests/conventions/test_convention.py` checks them. Convention
-tests in `tests/conventions/` carry the `convention` marker instead, and report with
+`tests/conventions/test_convention.py` checks these rules in `tests/ui/` and `tests/api/`. Convention tests in
+`tests/conventions/` follow the same format (description marker, one severity marker, one-line reporting-labs
+docstring), with the `convention` marker instead of `ui`/`api`, and report with
 `assert_no_violations(description, violations)`, one violation per line.
 
 ```python

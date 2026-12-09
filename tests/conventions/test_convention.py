@@ -16,11 +16,11 @@ SEVERITY_MARKERS = {"blocker", "critical", "major", "minor", "trivial"}
 
 class TestConvention(BaseTest):
 
+    @pytest.mark.description("Verify every test has a description, exactly one layer and one severity marker.")
     @pytest.mark.convention
     def test_every_test_has_its_markers(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify every test has a description, exactly one layer and one severity marker.
         """
         _violations = []
 
@@ -51,11 +51,11 @@ class TestConvention(BaseTest):
             _violations
         )
 
+    @pytest.mark.description("Verify every test has the required reporting docstring.")
     @pytest.mark.convention
     def test_every_test_has_the_reporting_docstring(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify every test has the required priority, owner and feature docstring.
         """
         _violations = []
         _pattern = re.compile(r"@priority P[1-5] @owner \S+ @feature \S+")
@@ -69,11 +69,11 @@ class TestConvention(BaseTest):
                 )
         assert_no_violations("Verify every test has the required reporting docstring.", _violations)
 
+    @pytest.mark.description("Verify no test uses bare assert statements instead of framework helpers.")
     @pytest.mark.convention
     def test_no_bare_assert(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify no test uses bare assert statements instead of framework helpers.
         """
         _violations = [
             f"{location(_path, _node)} {_method.name}: bare assert; "
@@ -85,11 +85,11 @@ class TestConvention(BaseTest):
 
         assert_no_violations("Verify no test uses a bare assert.", _violations)
 
+    @pytest.mark.description("Verify no test uses hard waits such as sleep or wait_for_timeout.")
     @pytest.mark.convention
     def test_no_hard_waits(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify tests do not use hard waits such as sleep or wait_for_timeout.
         """
         _violations = []
         _forbidden_methods = {"sleep", "wait_for_timeout"}
@@ -106,11 +106,11 @@ class TestConvention(BaseTest):
 
         assert_no_violations("Verify no test uses hard waits.", _violations)
 
+    @pytest.mark.description("Verify locator definitions and direct selector queries stay outside test methods.")
     @pytest.mark.convention
     def test_no_locators_in_tests(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify locator definitions and direct selector queries stay outside test methods.
         """
         _violations = []
         _forbidden_methods = {"locator", "query_selector", "query_selector_all"}
@@ -127,11 +127,11 @@ class TestConvention(BaseTest):
                     )
         assert_no_violations("Verify no test defines or queries locators directly.", _violations)
 
+    @pytest.mark.description("Verify local variables in test methods start with an underscore.")
     @pytest.mark.convention
     def test_local_variables_start_with_underscore(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify every local variable assigned in a test method starts with an underscore.
         """
         _violations = []
         for _path, _class, _method in find_all_tests():
@@ -149,11 +149,12 @@ class TestConvention(BaseTest):
                                                f"does not start with an underscore; expected '_{_name.id}'")
         assert_no_violations("Verify every local variable in a test method starts with an underscore.", _violations)
 
+    @pytest.mark.description(
+        "Verify every Python file is named test_*.py, and every test class starts with Test and inherits BaseTest.")
     @pytest.mark.convention
     def test_files_and_classes_follow_the_pattern(self):
         """
         @priority P1 @owner Shantanu @feature Convention
-        Verify every Python file is named test_*.py, and every test class starts with Test and inherits BaseTest.
         """
         _violations = []
         for _path in find_python_files():

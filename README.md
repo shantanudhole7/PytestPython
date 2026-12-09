@@ -312,7 +312,7 @@ marker fails a test run instead of waiting for a review. It reads the files with
 
 Each rule reports every violation in one run, one per line, with the file, line and test, through
 `assert_no_violations`. Run them with `python -m pytest tests/conventions --no-email --retries 0`. Convention tests
-carry the `convention` marker instead of `ui`/`api`, a severity and the reporting docstring rules.
+follow the same format as other tests, with the `convention` marker instead of `ui`/`api`.
 
 ### Logs, reports and screenshots
 

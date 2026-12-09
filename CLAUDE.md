@@ -75,8 +75,8 @@ report code.
 - No `time.sleep()` or `wait_for_timeout()`; rely on auto-waiting and `expect`.
 - Every test has: `@pytest.mark.description("Verify ...")`, `ui` or `api`, one severity marker (`blocker`/`critical`/
   `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`
-  with a priority from P1 to P5. Convention tests (`tests/conventions/`) carry the `convention` marker instead; the
-  convention rules check `tests/ui/` and `tests/api/` only.
+  with a priority from P1 to P5. Convention tests (`tests/conventions/`) follow the same format, with the
+  `convention` marker instead of `ui`/`api`; the convention rules check `tests/ui/` and `tests/api/` only.
 - New markers must be registered in `pytest.ini` (`--strict-markers` is on).
 - `config.ini` values are written without quotes.
 
