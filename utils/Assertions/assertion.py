@@ -2,6 +2,7 @@ from fixtures.logging_fixture import logger
 
 
 class Assertion:
+    """Writes the PASS and FAIL lines of every check, in one format."""
 
     @staticmethod
     def logger_info(description: str, expected, actual):
@@ -30,17 +31,19 @@ class Assertion:
     @staticmethod
     def assert_equal_logger(description: str, expected, actual):
         """
-        Assert that two objects are equal
+        Check that two values are equal, log one PASS or FAIL line, and raise on failure.
+        Raises explicitly, not with an assert statement, so the check also runs under python -O.
 
         Args:
             description (str): The description of the assertion.
             expected: The expected value.
             actual: The actual value.
+
+        Raises:
+            AssertionError: If the values differ.
         """
         if expected == actual:
             Assertion.logger_info(description, expected, actual)
-        else:
-            Assertion.logger_error(description, expected, actual)
-
-        assert expected == actual, f"{description} | "f"Expected: {expected} | "f"Actual: {actual}"
-
+            return
+        Assertion.logger_error(description, expected, actual)
+        raise AssertionError(f"{description} | Expected: {expected} | Actual: {actual}")

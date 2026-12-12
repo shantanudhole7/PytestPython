@@ -1,14 +1,14 @@
 from playwright.sync_api import expect
 from fixtures.logging_fixture import logger
-from pages.core.base_element import BaseElement
 from utils.Assertions.assertion import Assertion
 
-_NO_VIOLATIONS = "no violations"  # a module-level constant, used twice
+_NO_VIOLATIONS = "no violations"  # expected value of assert_no_violations, so PASS and FAIL compare the same text
+_DEFAULT_TIMEOUT = 10000  # milliseconds a retrying assertion waits before it fails
 
 
 def log_information(description: str):
     """
-    Log a numbered test step, e.g. 'Login with valid credentials.'
+    Log a test step, e.g. 'Login with valid credentials.'
 
     Args:
         description (str): The description of the test step.
@@ -23,14 +23,14 @@ def assert_equal(description, expected, actual):
     BaseTest().assert_equal(description=description, expected=expected, actual=actual)
 
 
-def assert_displayed(description, element):
+def assert_displayed(description, element, timeout: int = _DEFAULT_TIMEOUT):
     """
-    Call assert_equal method of BaseTest class
+    Call assert_displayed method of BaseTest class
     """
-    BaseTest().assert_displayed(description=description, element=element)
+    BaseTest().assert_displayed(description=description, element=element, timeout=timeout)
 
 
-def assert_text(description: str, element, expected: str, timeout: int = 10000):
+def assert_text(description: str, element, expected: str, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_text method of BaseTest class
     """
@@ -44,35 +44,35 @@ def assert_http_ok(description: str, response):
     BaseTest().assert_http_ok(description=description, response=response)
 
 
-def assert_url(description: str, page, expected_url: str):
+def assert_url(description: str, page, expected_url: str, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_url method of BaseTest class
     """
-    BaseTest().assert_url(description=description, page=page, expected_url=expected_url)
+    BaseTest().assert_url(description=description, page=page, expected_url=expected_url, timeout=timeout)
 
 
-def assert_count(description: str, element, expected: int, timeout: int = 10000):
+def assert_count(description: str, element, expected: int, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_count method of BaseTest class
     """
     BaseTest().assert_count(description=description, element=element, expected=expected, timeout=timeout)
 
 
-def assert_checked(description: str, element):
+def assert_checked(description: str, element, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_checked method of BaseTest class
     """
-    BaseTest().assert_checked(description=description, element=element)
+    BaseTest().assert_checked(description=description, element=element, timeout=timeout)
 
 
-def assert_unchecked(description: str, element):
+def assert_unchecked(description: str, element, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_unchecked method of BaseTest class
     """
-    BaseTest().assert_unchecked(description=description, element=element)
+    BaseTest().assert_unchecked(description=description, element=element, timeout=timeout)
 
 
-def assert_selected(description: str, element, expected_value: str, timeout: int = 10000):
+def assert_selected(description: str, element, expected_value: str, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_selected method of BaseTest class
     """
@@ -80,11 +80,11 @@ def assert_selected(description: str, element, expected_value: str, timeout: int
                                timeout=timeout)
 
 
-def assert_hidden(description: str, element):
+def assert_hidden(description: str, element, timeout: int = _DEFAULT_TIMEOUT):
     """
     Call assert_hidden method of BaseTest class
     """
-    BaseTest().assert_hidden(description=description, element=element)
+    BaseTest().assert_hidden(description=description, element=element, timeout=timeout)
 
 
 def assert_no_violations(description: str, violations: list[str]):
@@ -99,7 +99,7 @@ class BaseTest(Assertion):
     @staticmethod
     def log_information(description: str):
         """
-        Log a numbered test step, e.g. 'Login with valid credentials.'
+        Log a test step, e.g. 'Login with valid credentials.'
 
         Args:
             description (str): The description of the test step.
@@ -108,17 +108,16 @@ class BaseTest(Assertion):
 
     def assert_equal(self, description, expected, actual):
         """
-        Assert that two elements are equal.
+        Assert that two values are equal.
 
         Args:
             description (str): The description of the assertion.
             expected: The expected value.
             actual: The actual value.
-
         """
         self.assert_equal_logger(description, expected, actual)
 
-    def assert_displayed(self, description, element):
+    def assert_displayed(self, description, element, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that an element becomes visible, waiting up to `timeout` ms.
 
@@ -128,18 +127,19 @@ class BaseTest(Assertion):
         Args:
             description: What is being verified, e.g. "Verify add to cart button is displayed."
             element: Core element (Button, Label, Input, ...) whose visibility is checked.
+            timeout: Maximum time to wait, in milliseconds.
 
         Raises:
             AssertionError: If the element is not visible within `timeout`.
         """
         try:
-            expect(element.locator).to_be_visible(timeout=10000)
-        except AssertionError as e:
+            expect(element.locator).to_be_visible(timeout=timeout)
+        except AssertionError:
             Assertion.logger_error(description, "visible", "not visible")
-            raise e
+            raise
         self.assert_equal(description, True, element.is_visible())
 
-    def assert_text(self, description: str, element, expected: str, timeout: int = 10000):
+    def assert_text(self, description: str, element, expected: str, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that an element's text equals `expected`, retrying until it matches or `timeout` ms pass.
 
@@ -161,30 +161,35 @@ class BaseTest(Assertion):
 
     def assert_http_ok(self, description: str, response):
         """
-        Assert that an HTTP response has a status text of OK.
+        Assert that an HTTP response succeeded (status 2xx), logging one PASS or FAIL line.
+        Checks the status code, not the status text, which is empty over HTTP/2.
 
         Args:
             description: What is being verified.
-            response: Response object.
-        """
-        _allowed = ["OK", "Created"]
-        if response.status_text not in _allowed:
-            Assertion.logger_error(description, " or ".join(_allowed),
-                                   f"{response.status_text} | Body: {response.text()}")
-        self.assert_equal(description, True, response.status_text in _allowed)
+            response: Playwright APIResponse.
 
-    def assert_url(self, description: str, page, expected_url: str, timeout: int = 10000):
+        Raises:
+            AssertionError: If the status is not 2xx; the FAIL line holds the status and the body.
         """
-        Assert that the url is equal to expected_url
+        _actual = f"{response.status} {response.status_text}".strip()
+        if response.ok:
+            Assertion.logger_info(description, "2xx", _actual)
+            return
+        Assertion.logger_error(description, "2xx", f"{_actual} | Body: {response.text()}")
+        raise AssertionError(f"{description} | Expected: 2xx | Actual: {_actual}")
+
+    def assert_url(self, description: str, page, expected_url: str, timeout: int = _DEFAULT_TIMEOUT):
+        """
+        Assert that the page URL equals `expected_url`, retrying until it matches or `timeout` ms pass.
 
         Args:
             description: The description of the assertion.
-            page: The page object.
-            expected_url: The expected url.
-            timeout: The timeout in seconds.
+            page: The Playwright page.
+            expected_url: The expected URL.
+            timeout: Maximum time to wait, in milliseconds.
 
         Raises:
-            AssertionError: If the element is not visible within `timeout`.
+            AssertionError: If the URL does not match within `timeout`.
         """
         try:
             expect(page).to_have_url(expected_url, timeout=timeout)
@@ -193,7 +198,7 @@ class BaseTest(Assertion):
             raise
         self.assert_equal(description, expected_url, page.url)
 
-    def assert_count(self, description: str, element, expected: int, timeout: int = 10000):
+    def assert_count(self, description: str, element, expected: int, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that a locator matches exactly `expected` elements, retrying until it does or `timeout` ms pass.
 
@@ -209,53 +214,55 @@ class BaseTest(Assertion):
         try:
             expect(element.locator).to_have_count(expected, timeout=timeout)
         except AssertionError:
-            Assertion.logger_error(description, expected, element.locator.count())
+            Assertion.logger_error(description, expected, element.get_count())
             raise
         self.assert_equal(description, expected, element.get_count())
 
-    def assert_checked(self, description, element):
+    def assert_checked(self, description, element, timeout: int = _DEFAULT_TIMEOUT):
         """
-        Assert that a checkbox or radio button becomes checked, waiting up to 10 seconds.
+        Assert that a checkbox or radio button becomes checked, waiting up to `timeout` ms.
 
         Logs a PASS line through assert_equal when the element is checked,
         or a FAIL line before re-raising when it is not.
 
         Args:
-            description: What is being verified, e.g. "Verify chk_radio_1 is checked."
-            element: Core element (Checkbox, Radio...) whose checked state is verified.
+            description: What is being verified, e.g. "Verify rdo_radio_1 is checked."
+            element: Core element (Checkbox, Radio, ...) whose checked state is verified.
+            timeout: Maximum time to wait, in milliseconds.
 
         Raises:
-            AssertionError: If the element is not checked within 10 seconds.
+            AssertionError: If the element is not checked within `timeout`.
         """
         try:
-            expect(element.locator).to_be_checked(timeout=10000)
-        except AssertionError as e:
+            expect(element.locator).to_be_checked(timeout=timeout)
+        except AssertionError:
             Assertion.logger_error(description, "checked", "not checked")
-            raise e
-        self.assert_equal(description, True, BaseElement(element).is_checked())
+            raise
+        self.assert_equal(description, True, element.is_checked())
 
-    def assert_unchecked(self, description, element):
+    def assert_unchecked(self, description, element, timeout: int = _DEFAULT_TIMEOUT):
         """
-        Assert that a checkbox or radio button becomes un-checked, waiting up to 10 seconds.
+        Assert that a checkbox or radio button becomes un-checked, waiting up to `timeout` ms.
 
         Logs a PASS line through assert_equal when the element is un-checked,
         or a FAIL line before re-raising when it is not.
 
         Args:
-            description: What is being verified, e.g. "Verify chk_radio_1 is checked."
-            element: Core element (Checkbox, Radio...) whose un-checked state is verified.
+            description: What is being verified, e.g. "Verify chk_checkbox_1 is un-checked."
+            element: Core element (Checkbox, Radio, ...) whose un-checked state is verified.
+            timeout: Maximum time to wait, in milliseconds.
 
         Raises:
-            AssertionError: If the element is not un-checked within 10 seconds.
+            AssertionError: If the element is not un-checked within `timeout`.
         """
         try:
-            expect(element.locator).not_to_be_checked(timeout=10000)
-        except AssertionError as e:
+            expect(element.locator).not_to_be_checked(timeout=timeout)
+        except AssertionError:
             Assertion.logger_error(description, "un-checked", "checked")
-            raise e
-        self.assert_equal(description, False, BaseElement(element).is_checked())
+            raise
+        self.assert_equal(description, False, element.is_checked())
 
-    def assert_selected(self, description: str, element, expected_value: str, timeout: int = 10000):
+    def assert_selected(self, description: str, element, expected_value: str, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that a dropdown's selected value equals `expected_value`, retrying until it matches
         or `timeout` ms pass.
@@ -276,9 +283,9 @@ class BaseTest(Assertion):
             raise
         self.assert_equal(description, expected_value, element.get_selected_value())
 
-    def assert_hidden(self, description, element):
+    def assert_hidden(self, description, element, timeout: int = _DEFAULT_TIMEOUT):
         """
-        Assert that an element becomes hidden, waiting up to 10 seconds.
+        Assert that an element becomes hidden, waiting up to `timeout` ms.
 
         Logs a PASS line through assert_equal when the element is hidden,
         or a FAIL line before re-raising when it is still visible.
@@ -286,15 +293,16 @@ class BaseTest(Assertion):
         Args:
             description: What is being verified, e.g. "Verify the text box is hidden."
             element: Core element whose visibility is checked.
+            timeout: Maximum time to wait, in milliseconds.
 
         Raises:
-            AssertionError: If the element is still visible after 10 seconds.
+            AssertionError: If the element is still visible after `timeout`.
         """
         try:
-            expect(element.locator).to_be_hidden(timeout=10000)
-        except AssertionError as e:
+            expect(element.locator).to_be_hidden(timeout=timeout)
+        except AssertionError:
             Assertion.logger_error(description, "hidden", "visible")
-            raise e
+            raise
         self.assert_equal(description, True, element.is_hidden())
 
     def assert_no_violations(self, description: str, violations: list[str]):
