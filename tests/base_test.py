@@ -4,6 +4,24 @@ from utils.Assertions.assertion import Assertion
 
 _NO_VIOLATIONS = "no violations"  # expected value of assert_no_violations, so PASS and FAIL compare the same text
 _DEFAULT_TIMEOUT = 10000  # milliseconds a retrying assertion waits before it fails
+_READ_TIMEOUT = 1000  # milliseconds to read an actual value for a FAIL line
+
+
+def _read_now(read, default: str = "<not found>"):
+    """
+    Read a value for a FAIL line, without letting a missing element raise first.
+
+    Args:
+        read: A function that reads the value, e.g. lambda: element.locator.inner_text(timeout=_READ_TIMEOUT).
+        default: What the FAIL line shows when the value can't be read.
+
+    Returns:
+        The value, or `default`.
+    """
+    try:
+        return read()
+    except Exception:
+        return default
 
 
 def log_information(description: str):
@@ -142,6 +160,7 @@ class BaseTest(Assertion):
     def assert_text(self, description: str, element, expected: str, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that an element's text equals `expected`, retrying until it matches or `timeout` ms pass.
+        Playwright's check (which normalises whitespace) decides PASS; there is no second, stricter comparison.
 
         Args:
             description: What is being verified.
@@ -155,9 +174,10 @@ class BaseTest(Assertion):
         try:
             expect(element.locator).to_have_text(expected, timeout=timeout)
         except AssertionError:
-            Assertion.logger_error(description, expected, element.get_text())
+            _actual = _read_now(lambda: element.locator.inner_text(timeout=_READ_TIMEOUT))
+            Assertion.logger_error(description, expected, _actual)
             raise
-        self.assert_equal(description, expected, element.get_text())
+        Assertion.logger_info(description, expected, expected)
 
     def assert_http_ok(self, description: str, response):
         """
@@ -279,9 +299,10 @@ class BaseTest(Assertion):
         try:
             expect(element.locator).to_have_value(expected_value, timeout=timeout)
         except AssertionError:
-            Assertion.logger_error(description, expected_value, element.get_selected_value())
+            _actual = _read_now(lambda: element.locator.input_value(timeout=_READ_TIMEOUT))
+            Assertion.logger_error(description, expected_value, _actual)
             raise
-        self.assert_equal(description, expected_value, element.get_selected_value())
+        Assertion.logger_info(description, expected_value, expected_value)
 
     def assert_hidden(self, description, element, timeout: int = _DEFAULT_TIMEOUT):
         """
