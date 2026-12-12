@@ -2,11 +2,10 @@ import json
 from pathlib import Path
 from playwright.sync_api import APIRequestContext, APIResponse
 from fixtures.logging_fixture import logger
-from tests.base_test import log_information
 
 
 class ApiBase:
-    """Sends JSON HTTP requests through one shared Playwright request context and logs each call."""
+    """Sends HTTP requests (JSON or multipart) through one shared Playwright request context and logs each call."""
 
     _PROJECT_ROOT = Path(__file__).resolve().parent.parent
     _DATA_DIR = _PROJECT_ROOT / "data"
@@ -37,18 +36,18 @@ class ApiBase:
         with open(_path, encoding="utf-8") as _file:
             return json.load(_file)
 
-    def submit_api(self, method: str, url: str, headers: dict | None = None,
-                   data: dict | None = None, params: dict | None = None, multipart: dict | None = None) -> APIResponse:
+    def submit_api(self, method: str, url: str, headers: dict | None = None, data: dict | None = None,
+                   params: dict | None = None, multipart: dict | None = None) -> APIResponse:
         """
-        Send a JSON request and log it.
+        Send a request and log it. A failed response also logs its body, so the server's error is in the log.
 
         Args:
             method: HTTP method, e.g. "get" or "POST" (case does not matter).
-            url: Path relative to the API base URL, e.g. "/api/ecom/auth/login".
-            headers: Extra headers for this request, added to the JSON defaults.
+            url: Path relative to the API base URL, e.g. "api/ecom/auth/login".
+            headers: Extra headers for this request, added to the defaults.
             data: Request body, sent as JSON.
             params: Query string parameters.
-            multipart: Multipart for image
+            multipart: Form fields and files, sent as multipart/form-data (e.g. an image upload).
 
         Returns:
             APIResponse: The response.
@@ -62,8 +61,11 @@ class ApiBase:
 
         logger.info(f"{_method} {url} | params: {params}")
         _headers = {**self._DEFAULT_HEADERS, **(headers or {})}
-        _response = self.request.fetch(url, method=_method, headers=_headers, data=data, params=params, multipart=multipart)
+        _response = self.request.fetch(url, method=_method, headers=_headers, data=data, params=params,
+                                       multipart=multipart)
         logger.info(f"Response {_response.status} {_response.status_text} | {_method} {url}")
+        if not _response.ok:
+            logger.warning(f"Response body | {_method} {url} | {_response.text()}")
         return _response
 
     def submit_get_api(self, url: str, params: dict | None = None, headers: dict | None = None) -> APIResponse:
@@ -80,15 +82,16 @@ class ApiBase:
         """
         return self.submit_api("GET", url, headers=headers, params=params)
 
-    def submit_post_api(self, url: str, data: dict | None = None, headers: dict | None = None, multipart: dict | None = None) -> APIResponse:
+    def submit_post_api(self, url: str, data: dict | None = None, headers: dict | None = None,
+                        multipart: dict | None = None) -> APIResponse:
         """
-        Send a POST request with a JSON body.
+        Send a POST request with a JSON body (data) or a multipart body (multipart).
 
         Args:
             url: Path relative to the API base URL.
             data: Request body, sent as JSON.
             headers: Extra headers for this request.
-            multipart: Multipart for image.
+            multipart: Form fields and files, sent as multipart/form-data.
 
         Returns:
             APIResponse: The response.
@@ -121,9 +124,4 @@ class ApiBase:
         Returns:
             APIResponse: The response.
         """
-        log_information(f"DELETE {url} | params: {params}")
-        response = self.submit_api("DELETE", url, params=params, headers=headers)
-        log_information(f"Response {response.status} {response.status_text} | DELETE {url}")
-        if not response.ok:
-            log_information(f"Body: {response.text()}")
-        return response
+        return self.submit_api("DELETE", url, params=params, headers=headers)

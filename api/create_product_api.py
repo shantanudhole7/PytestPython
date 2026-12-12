@@ -1,15 +1,20 @@
-from copy import replace
+from dataclasses import replace
 from api.api_base import ApiBase
 from pojo.create_product import CreateProduct
 
 
 class CreateProductApi(ApiBase):
+    """Add-product endpoint: provides the path and the multipart request body; the caller sends the request."""
+
     _CREATE_PRODUCT_PATH = "api/ecom/product/add-product"
 
-    def __init__(self, request):
-        super().__init__(request)
+    def create_product(self) -> str:
+        """
+        Return the add-product path.
 
-    def create_product(self):
+        Returns:
+            str: Path for the add-product request, relative to the API base URL.
+        """
         return self._CREATE_PRODUCT_PATH
 
     def create_product_api_payload(self, product: CreateProduct | None = None, **overrides) -> dict:
@@ -19,10 +24,10 @@ class CreateProductApi(ApiBase):
 
         Args:
             product: A ready-made CreateProduct. Defaults are used if not given.
-            **overrides: Individual fields to change, e.g. productPrice="999".
+            **overrides: Individual fields to change, e.g. productAddedBy=auth.user_id.
 
         Returns:
-            dict: Request body for _CREATE_PRODUCT_PATH.
+            dict: Multipart request body for _CREATE_PRODUCT_PATH.
         """
-        product = replace(product or CreateProduct(), **overrides)
-        return product.to_multipart()
+        _product = replace(product or CreateProduct(), **overrides)
+        return _product.to_multipart()

@@ -2,10 +2,9 @@ from api.api_base import ApiBase
 
 
 class DeleteProductApi(ApiBase):
-    _DELETE_PRODUCT_PATH = "api/ecom/product/delete-product/{product_id}"
+    """Delete-product endpoint: builds the path for one product; the caller sends the request."""
 
-    def __init__(self, request):
-        super().__init__(request)
+    _DELETE_PRODUCT_PATH = "api/ecom/product/delete-product/{product_id}"
 
     def delete_product_path(self, product_id: str) -> str:
         """
@@ -15,6 +14,6 @@ class DeleteProductApi(ApiBase):
             product_id: The productId returned by add-product.
 
         Returns:
-            str: Path for the delete-product request.
+            str: Path for the delete-product request, relative to the API base URL.
         """
         return self._DELETE_PRODUCT_PATH.format(product_id=product_id)
