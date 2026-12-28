@@ -26,13 +26,17 @@ def init_context(playwright: Playwright, request):
     _browser_name = request.config.getoption("--web-browser")
     _args = ["--start-maximized", "--disable-notifications"] if _browser_name == "chromium" else []
     _browser = getattr(playwright, _browser_name).launch(headless=HEADLESS, slow_mo=SLOWMO, args=_args)
-    match _browser_name:
-        case "chromium":
-            _context = _browser.new_context(no_viewport=True, locale="en-US")
-        case "firefox" | "webkit":
-            _context = _browser.new_context(viewport={"width": 1280, "height": 720}, locale="en-US")
-        case _:
-            raise ValueError(f"Unsupported browser: {_browser_name}")
+    try:
+        match _browser_name:
+            case "chromium":
+                _context = _browser.new_context(no_viewport=True, locale="en-US")
+            case "firefox" | "webkit":
+                _context = _browser.new_context(viewport={"width": 1280, "height": 720}, locale="en-US")
+            case _:
+                raise ValueError(f"Unsupported browser: {_browser_name}")
+    except Exception:
+        _browser.close()
+        raise
     _context.on("page", attach_page_listeners)
     yield _context
     try:
