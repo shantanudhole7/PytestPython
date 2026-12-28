@@ -1,4 +1,5 @@
 import pytest
+
 from config.config import BASEURL, PRACTICEURL, WEBFORMURL
 from pages.login_page import LoginPage
 from pages.practice_page import PracticePage
@@ -7,17 +8,17 @@ from pages.practice_page import PracticePage
 @pytest.fixture
 def login_page(init_page):
     """
-    Open a new page on the login screen and return its LoginPage object.
+    Open the login screen in the shared tab and return its LoginPage.
 
     Args:
-        init_page (new_page): Playwright page object.
+        init_page (Page): the shared tab.
 
     Returns:
         LoginPage: The LoginPage object.
     """
     _login_page = LoginPage(init_page)
     _login_page.navigate(BASEURL)
-    yield _login_page
+    return _login_page
 
 
 @pytest.fixture
@@ -31,17 +32,17 @@ def url():
 @pytest.fixture
 def navigate_url(init_page, url):
     """
-    Navigate to the url specified in init_page. Override it per test.
+    Open url in the shared tab and return the page.
 
     Args:
-        init_page (new_page): Playwright page object.
+        init_page (Page): the shared tab.
         url: URL to navigate to.
 
     Returns:
-        Page: The navigate_url object.
+        Page: the shared tab, on url.
     """
     init_page.goto(url, wait_until="domcontentloaded")
-    yield init_page
+    return init_page
 
 
 @pytest.fixture
@@ -50,11 +51,11 @@ def practice_page(init_page):
     Open the Automation Practice page (WEBFORMURL) and return its PracticePage object.
 
     Args:
-        init_page (new_page): Playwright page object.
+        init_page (Page): the shared tab.
 
     Returns:
         PracticePage: The PracticePage object.
     """
     _practice_page = PracticePage(init_page)
     _practice_page.navigate(WEBFORMURL)
-    yield _practice_page
+    return _practice_page

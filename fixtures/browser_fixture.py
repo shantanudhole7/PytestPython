@@ -1,11 +1,12 @@
 import pytest
-from playwright.sync_api import Playwright, BrowserContext, Page
+from playwright.sync_api import Playwright, BrowserContext, Page, Error as PlaywrightError
 from config.config import HEADLESS, SLOWMO
 from fixtures.logging_fixture import attach_page_listeners
 
 
 def pytest_addoption(parser):
-    parser.addoption("--web-browser", action="store", default="chromium", choices=["chromium", "firefox", "webkit"])
+    parser.addoption("--web-browser", action="store", default="chromium", choices=["chromium", "firefox", "webkit"],
+                     help="Browser for the UI tests: chromium (default), firefox or webkit.")
 
 
 @pytest.fixture(scope="module")
@@ -14,11 +15,11 @@ def init_context(playwright: Playwright, request):
     One browser context shared by every test in the file.
 
     Args:
-        playwright: Browser shared by every test in the file.
+        playwright: Playwright instance from pytest-playwright.
         request: pytest request object.
 
-    Returns:
-        context: Browser context with args
+    Yields:
+        BrowserContext: the context shared by every test in the file.
     """
     playwright.selectors.set_test_id_attribute("data-test")
     _browser_name = request.config.getoption("--web-browser")
@@ -29,6 +30,8 @@ def init_context(playwright: Playwright, request):
             _context = _browser.new_context(no_viewport=True, locale="en-US")
         case "firefox" | "webkit":
             _context = _browser.new_context(viewport={"width": 1280, "height": 720}, locale="en-US")
+        case _:
+            raise ValueError(f"Unsupported browser: {_browser_name}")
     _context.on("page", attach_page_listeners)
     yield _context
     _context.close()
@@ -44,8 +47,8 @@ def init_page(init_context):
     Args:
         init_context: Browser context shared by every test in the file.
 
-    Returns:
-        Browser: page of the browser with 'about:blank' url
+    Yields:
+        Page: the shared tab, reset after the test.
     """
     _page = init_context.pages[0] if init_context.pages else init_context.new_page()
     yield _page
@@ -64,7 +67,7 @@ def _reset_page(context: BrowserContext, page: Page):
         _extra.close()
     try:
         page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-    except Exception:
+    except PlaywrightError:
         pass  # e.g. the page is on about:blank, where there is no storage to clear
     context.clear_cookies()
     page.goto("about:blank")

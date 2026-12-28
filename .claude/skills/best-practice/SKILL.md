@@ -343,7 +343,12 @@ edit.
 - Data created through the API is cleaned up in fixture teardown (`create_product` / `delete_product`), not
   by the test. A test that deletes the data itself is marked `skip_teardown`.
 - Teardown must not hide the test result: clean up what was created and avoid steps that can fail for
-  unrelated reasons.
+  unrelated reasons. Teardown never asserts: it tries every cleanup and logs a warning per failure, so one failed
+  delete neither stops the others nor turns a passed test into an error.
+- Register a created resource for cleanup before `yield`, so its cleanup doesn't depend on teardown order.
+- A fixture `yield`s only when it cleans up afterwards; otherwise it `return`s its value.
+- Fixtures check responses with `Assertion.assert_http_ok` (`utils/Assertions/assertion.py`) and never import from
+  `tests/`: framework code depends on utils, not on the test layer.
 
 ### Test structure
 Each test follows setup → action → assert. Mark each logical step with `log_information("...")` so a failure
@@ -424,9 +429,14 @@ class BaseTest(Assertion):
 ```
 
 This is the project's chosen style: the module-level functions are the public API for tests, so calls read
-the same in every test and in fixtures, which have no `self`. Each function creates a short-lived `BaseTest()`
-to run the method; that is intentional, because the methods keep no state between calls. Reviews must not
-flag module-level assertion calls or ask for `self.assert_...` instead.
+the same in every test. Each function creates a short-lived `BaseTest()` to run the method; that is
+intentional, because the methods keep no state between calls. Reviews must not flag module-level assertion
+calls or ask for `self.assert_...` instead.
+
+Framework code (`fixtures/`, `api/`) never imports from `tests/`: a fixture that needs a check calls the static
+method on `Assertion` (`Assertion.assert_http_ok(...)`), where the logic lives. Tests still go through
+`tests.base_test`, because `BaseTest` inherits those methods. Reviews must not ask fixtures to import from
+`tests.base_test`.
 
 ### Available methods
 | Function (import from `tests.base_test`)          | Use for                                                                    |
@@ -437,9 +447,9 @@ flag module-level assertion calls or ask for `self.assert_...` instead.
 | `assert_text(description, element, expected)`     | An element's text after an action or navigation (retries)                  |
 | `assert_count(description, element, expected)`    | How many elements a locator matches, including 0 (retries)                 |
 | `assert_url(description, page, expected_url)`     | The page URL after navigation (retries)                                    |
-| `assert_http_ok(description, response)`           | An API response with status OK or Created                                  |
-| `assert_checked(description, element)`            | A checkbox or radio button is checked                                      |
-| `assert_unchecked(description, element)`          | A checkbox or radio button is not checked                                  |
+| `assert_http_ok(description, response)`           | An API response with a 2xx status (checked by code, not status text)       |
+| `assert_checked(description, element)`            | A checkbox or radio button is checked (retries)                            |
+| `assert_unchecked(description, element)`          | A checkbox or radio button is not checked (retries)                        |
 | `assert_selected(description, element, expected_value)` | A dropdown's selected value (retries)                                      |
 | `assert_hidden(description, element)`             | An element becoming hidden (retries)                                       |
 | `assert_no_violations(description, violations)`   | Convention tests: every violation in one FAIL line, one per line           |
@@ -467,7 +477,9 @@ assert _error_message == LOGINERROR  # bypasses logging
 - If the assertion you need doesn't exist, add it in two parts in `tests/base_test.py`: a method on
   `BaseTest`, and a module-level function with the same name and arguments that calls
   `BaseTest().<method>(...)`. Then add it to the table above. Never assert inline instead. Don't change
-  existing methods unless the task asks for it.
+  existing methods unless the task asks for it. If framework code (a fixture) needs it too, put the logic in a
+  static method on `Assertion` instead of on `BaseTest`: `BaseTest` inherits it, and the module-level function
+  stays the tests' entry point.
 - `assert_equal` compares a value at one moment and does not wait. For page state that may still be
   changing (visibility, text after an action, URL after navigation, element count), use a retrying function
   from the table, or add one that uses Playwright's `expect` internally, logging through `logger_info` and

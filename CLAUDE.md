@@ -99,7 +99,9 @@ report code.
 - Test-id attribute is `data-test` (set in `browser_fixture.py`), so use `get_by_test_id(...)` for Sauce Demo.
 - Browsers run headed with `slow_mo=300` (`[browser]` in `config.ini`).
 - API: `auth` is session-scoped (one login per run). Products from `create_product` are deleted after the test; mark
-  `skip_teardown` when the test deletes them itself.
+  `skip_teardown` when the test deletes them itself. A failed cleanup delete never fails the test: it logs
+  `Cleanup: could not delete product …` or `Cleanup: delete failed for product …` as a warning, and that product
+  may be left on the live API.
 - The report email's outcome is printed as the console's last line, `report email: sent to …` / `not sent (…)`; a
   failed send never fails the run.
 - Hooks in `pytest_unconfigure` (the report email) can't log: pytest's log handlers are already closed there, so
@@ -148,3 +150,7 @@ Add one line per decision so future sessions keep it.
   `assert`, no hard waits, no locators in tests, `_`-prefixed locals. Violations are reported all at once through
   `assert_no_violations`. Convention tests carry the `convention` marker and are exempt from the UI/API test rules.
   Every rule was proven with a probe file; the first run found 4 real issues in existing tests.
+- 2026-12-28: Fixtures `yield` only when they clean up afterwards (otherwise they `return`), and register created
+  resources for cleanup before `yield`. Teardown never asserts: it tries every cleanup and logs a warning per
+  failure. `assert_http_ok` lives in `Assertion` (`utils/Assertions/assertion.py`), so fixtures never import from
+  `tests/`; tests still reach it through `BaseTest`, which inherits it.
