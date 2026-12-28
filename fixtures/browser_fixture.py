@@ -1,7 +1,8 @@
 import pytest
 from playwright.sync_api import Playwright, BrowserContext, Page, Error as PlaywrightError
+
 from config.config import HEADLESS, SLOWMO
-from fixtures.logging_fixture import attach_page_listeners
+from fixtures.logging_fixture import attach_page_listeners, logger
 
 
 def pytest_addoption(parser):
@@ -58,16 +59,25 @@ def init_page(init_context):
 def _reset_page(context: BrowserContext, page: Page):
     """
     Reset the shared tab so the next test starts clean.
+    A failed reset is logged as a warning and the tab is closed, so the next test gets a new one;
+    it never fails the test
 
     Args:
         context (BrowserContext): Browser context coming from init_page.
         page (Page): Page coming from init_page.
     """
-    for _extra in [_other for _other in context.pages if _other is not page]:
-        _extra.close()
     try:
-        page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-    except PlaywrightError:
-        pass  # e.g. the page is on about:blank, where there is no storage to clear
-    context.clear_cookies()
-    page.goto("about:blank")
+        for _extra in [_other for _other in context.pages if _other is not page]:
+            _extra.close()
+        try:
+            page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+        except PlaywrightError:
+            pass  # e.g. the page is on about:blank, where there is no storage to clear
+        context.clear_cookies()
+        page.goto("about:blank")
+    except PlaywrightError as _error:
+        logger.warning(f"Tab reset failed, the next test gets a new tab: {_error}")
+        try:
+            page.close()
+        except PlaywrightError:
+            pass

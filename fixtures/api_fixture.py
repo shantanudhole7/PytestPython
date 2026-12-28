@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pytest
 from playwright.sync_api import APIRequestContext, Error as PlaywrightError
@@ -15,7 +15,7 @@ from utils.Assertions.assertion import Assertion
 @dataclass(frozen=True)
 class Auth:
     context: APIRequestContext
-    token: str
+    token: str = field(repr=False)
     user_id: str
 
 
