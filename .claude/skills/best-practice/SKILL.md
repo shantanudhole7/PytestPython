@@ -448,8 +448,8 @@ method on `Assertion` (`Assertion.assert_http_ok(...)`), where the logic lives. 
 | `assert_count(description, element, expected)`    | How many elements a locator matches, including 0 (retries)                 |
 | `assert_url(description, page, expected_url)`     | The page URL after navigation (retries)                                    |
 | `assert_http_ok(description, response)`           | An API response with a 2xx status (checked by code, not status text)       |
-| `assert_checked(description, element)`            | A checkbox or radio button is checked                                      |
-| `assert_unchecked(description, element)`          | A checkbox or radio button is not checked                                  |
+| `assert_checked(description, element)`            | A checkbox or radio button is checked (retries)                            |
+| `assert_unchecked(description, element)`          | A checkbox or radio button is not checked (retries)                        |
 | `assert_selected(description, element, expected_value)` | A dropdown's selected value (retries)                                      |
 | `assert_hidden(description, element)`             | An element becoming hidden (retries)                                       |
 | `assert_no_violations(description, violations)`   | Convention tests: every violation in one FAIL line, one per line           |

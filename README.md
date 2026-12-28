@@ -284,15 +284,20 @@ the description, expected and actual value, written by `Assertion.logger_info` a
 in `utils/Assertions/assertion.py` so every line has the same format. The retrying ones use Playwright's
 `expect`, so they wait for the page to settle.
 
-| Function                                       | Use for                                       |
-|------------------------------------------------|-----------------------------------------------|
-| `log_information(description)`                 | A test step in the log                        |
-| `assert_equal(description, expected, actual)`  | Plain values: text, numbers, API fields       |
-| `assert_text(description, element, expected)`  | An element's text (retries)                   |
-| `assert_displayed(description, element)`       | An element becoming visible (retries)         |
-| `assert_count(description, element, expected)` | How many elements a locator matches (retries) |
-| `assert_url(description, page, expected_url)`  | The page URL (retries)                        |
-| `assert_http_ok(description, response)`        | An API response with a 2xx status             |
+| Function                                                | Use for                                              |
+|---------------------------------------------------------|------------------------------------------------------|
+| `log_information(description)`                          | A test step in the log                               |
+| `assert_equal(description, expected, actual)`           | Plain values: text, numbers, API fields              |
+| `assert_text(description, element, expected)`           | An element's text (retries)                          |
+| `assert_displayed(description, element)`                | An element becoming visible (retries)                |
+| `assert_hidden(description, element)`                   | An element becoming hidden (retries)                 |
+| `assert_count(description, element, expected)`          | How many elements a locator matches (retries)        |
+| `assert_url(description, page, expected_url)`           | The page URL (retries)                               |
+| `assert_checked(description, element)`                  | A checkbox or radio button is checked (retries)      |
+| `assert_unchecked(description, element)`                | A checkbox or radio button is not checked (retries)  |
+| `assert_selected(description, element, expected_value)` | A dropdown's selected value (retries)                |
+| `assert_http_ok(description, response)`                 | An API response with a 2xx status                    |
+| `assert_no_violations(description, violations)`         | Convention tests: all violations in one FAIL line    |
 
 ### Convention tests
 
