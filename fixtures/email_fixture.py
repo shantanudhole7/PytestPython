@@ -169,7 +169,7 @@ def build_report_email(config, recipients: list[str]) -> EmailMessage:
         _rows.append(("Reruns", _counts["rerun"]))
 
     _message = EmailMessage()
-    _message["Subject"] = f"Framework - Pytest_Product : Execution Report – {_finished}"
+    _message["Subject"] = f"Framework - PytestPython : Execution Report – {_finished}"
 
     _message["From"] = EMAILFROM or SMTPUSER
     _message["To"] = ", ".join(recipients)
@@ -188,7 +188,7 @@ def build_report_email(config, recipients: list[str]) -> EmailMessage:
         _note = ("Attached: the execution report as PDF (quick view) and HTML (full interactive report, "
                  "open it in a browser).") if len(_attachments) == 2 else f"Attached: {_attachments[0].name}."
     else:
-        _note = "No execution report report was written by this run."
+        _note = "No execution report was written by this run."
     if _too_large:
         _note += " Too large to attach, saved at: " + ", ".join(str(_file.resolve()) for _file in _too_large)
 
@@ -196,10 +196,10 @@ def build_report_email(config, recipients: list[str]) -> EmailMessage:
     _table = _summary_table(_rows)
 
     # Order matters: plain text, then the HTML alternative, then the attachments.
-    _message.set_content(f"Framework - Pytest_Product test run\n\n{_text}\n\n{_note}\n")
+    _message.set_content(f"Framework - PytestPython test run\n\n{_text}\n\n{_note}\n")
     _message.add_alternative(
-        f"<div style='font-family:Calibri (Body),Arial,sans-serif;font-size:14px'>"
-        f"<h2 style='margin:0 0 12px;color:#064273'>Framework - Pytest_Product : Detail Execution Report</h2>"
+        f"<div style='font-family:Calibri,Arial,sans-serif;font-size:14px'>"
+        f"<h2 style='margin:0 0 12px;color:#064273'>Framework - PytestPython : Detail Execution Report</h2>"
         f"{_table}"
         f"<p style='color:#555'>{html.escape(_note)}</p></div>",
         subtype="html",
