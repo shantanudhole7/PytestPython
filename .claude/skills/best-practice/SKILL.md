@@ -429,9 +429,14 @@ class BaseTest(Assertion):
 ```
 
 This is the project's chosen style: the module-level functions are the public API for tests, so calls read
-the same in every test and in fixtures, which have no `self`. Each function creates a short-lived `BaseTest()`
-to run the method; that is intentional, because the methods keep no state between calls. Reviews must not
-flag module-level assertion calls or ask for `self.assert_...` instead.
+the same in every test. Each function creates a short-lived `BaseTest()` to run the method; that is
+intentional, because the methods keep no state between calls. Reviews must not flag module-level assertion
+calls or ask for `self.assert_...` instead.
+
+Framework code (`fixtures/`, `api/`) never imports from `tests/`: a fixture that needs a check calls the static
+method on `Assertion` (`Assertion.assert_http_ok(...)`), where the logic lives. Tests still go through
+`tests.base_test`, because `BaseTest` inherits those methods. Reviews must not ask fixtures to import from
+`tests.base_test`.
 
 ### Available methods
 | Function (import from `tests.base_test`)          | Use for                                                                    |
@@ -472,7 +477,9 @@ assert _error_message == LOGINERROR  # bypasses logging
 - If the assertion you need doesn't exist, add it in two parts in `tests/base_test.py`: a method on
   `BaseTest`, and a module-level function with the same name and arguments that calls
   `BaseTest().<method>(...)`. Then add it to the table above. Never assert inline instead. Don't change
-  existing methods unless the task asks for it.
+  existing methods unless the task asks for it. If framework code (a fixture) needs it too, put the logic in a
+  static method on `Assertion` instead of on `BaseTest`: `BaseTest` inherits it, and the module-level function
+  stays the tests' entry point.
 - `assert_equal` compares a value at one moment and does not wait. For page state that may still be
   changing (visibility, text after an action, URL after navigation, element count), use a retrying function
   from the table, or add one that uses Playwright's `expect` internally, logging through `logger_info` and
