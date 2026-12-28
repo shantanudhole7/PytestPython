@@ -35,8 +35,14 @@ def init_context(playwright: Playwright, request):
             raise ValueError(f"Unsupported browser: {_browser_name}")
     _context.on("page", attach_page_listeners)
     yield _context
-    _context.close()
-    _browser.close()
+    try:
+        _context.close()
+    except PlaywrightError as _error:
+        logger.warning(f"Could not close the browser context:{_error}")
+    try:
+        _browser.close()
+    except PlaywrightError as _error:
+        logger.warning(f"Could not close the browser: {_error}")
 
 
 @pytest.fixture

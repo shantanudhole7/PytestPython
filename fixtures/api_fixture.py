@@ -87,9 +87,9 @@ def delete_product(auth, request) -> Iterator[list[str]]:
         try:
             _response = _delete_api.submit_delete_api(url=_delete_api.delete_product_path(_product_id),
                                                       headers={"Authorization": auth.token})
+            if not _response.ok:
+                logger.warning(f"Cleanup: delete failed for product {_product_id}. "
+                               f"Status: {_response.status}, Response: {_response.text()}")
         except PlaywrightError as _error:
             logger.warning(f"Cleanup: could not delete product {_product_id}: {_error}")
             continue
-        if not _response.ok:
-            logger.warning(f"Cleanup: delete failed for product {_product_id}. "
-                           f"Status: {_response.status}, Response: {_response.text()}")
