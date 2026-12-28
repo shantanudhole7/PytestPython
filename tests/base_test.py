@@ -179,25 +179,6 @@ class BaseTest(Assertion):
             raise
         Assertion.logger_info(description, expected, expected)
 
-    def assert_http_ok(self, description: str, response):
-        """
-        Assert that an HTTP response succeeded (status 2xx), logging one PASS or FAIL line.
-        Checks the status code, not the status text, which is empty over HTTP/2.
-
-        Args:
-            description: What is being verified.
-            response: Playwright APIResponse.
-
-        Raises:
-            AssertionError: If the status is not 2xx; the FAIL line holds the status and the body.
-        """
-        _actual = f"{response.status} {response.status_text}".strip()
-        if response.ok:
-            Assertion.logger_info(description, "2xx", _actual)
-            return
-        Assertion.logger_error(description, "2xx", f"{_actual} | Body: {response.text()}")
-        raise AssertionError(f"{description} | Expected: 2xx | Actual: {_actual}")
-
     def assert_url(self, description: str, page, expected_url: str, timeout: int = _DEFAULT_TIMEOUT):
         """
         Assert that the page URL equals `expected_url`, retrying until it matches or `timeout` ms pass.
