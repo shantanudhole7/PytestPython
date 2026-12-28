@@ -343,7 +343,12 @@ edit.
 - Data created through the API is cleaned up in fixture teardown (`create_product` / `delete_product`), not
   by the test. A test that deletes the data itself is marked `skip_teardown`.
 - Teardown must not hide the test result: clean up what was created and avoid steps that can fail for
-  unrelated reasons.
+  unrelated reasons. Teardown never asserts: it tries every cleanup and logs a warning per failure, so one failed
+  delete neither stops the others nor turns a passed test into an error.
+- Register a created resource for cleanup before `yield`, so its cleanup doesn't depend on teardown order.
+- A fixture `yield`s only when it cleans up afterwards; otherwise it `return`s its value.
+- Fixtures check responses with `Assertion.assert_http_ok` (`utils/Assertions/assertion.py`) and never import from
+  `tests/`: framework code depends on utils, not on the test layer.
 
 ### Test structure
 Each test follows setup → action → assert. Mark each logical step with `log_information("...")` so a failure
@@ -437,7 +442,7 @@ flag module-level assertion calls or ask for `self.assert_...` instead.
 | `assert_text(description, element, expected)`     | An element's text after an action or navigation (retries)                  |
 | `assert_count(description, element, expected)`    | How many elements a locator matches, including 0 (retries)                 |
 | `assert_url(description, page, expected_url)`     | The page URL after navigation (retries)                                    |
-| `assert_http_ok(description, response)`           | An API response with status OK or Created                                  |
+| `assert_http_ok(description, response)`           | An API response with a 2xx status (checked by code, not status text)       |
 | `assert_checked(description, element)`            | A checkbox or radio button is checked                                      |
 | `assert_unchecked(description, element)`          | A checkbox or radio button is not checked                                  |
 | `assert_selected(description, element, expected_value)` | A dropdown's selected value (retries)                                      |
