@@ -48,11 +48,11 @@ def auth(api_context) -> Auth:
 
 
 @pytest.fixture
-def create_product(auth, delete_product) -> Iterator[str]:
+def create_product(auth, delete_product) -> str:
     """
     Create a product and register it for cleanup.
 
-    Yields:
+    Returns:
         str: the id of the new product
     """
     _product_api = CreateProductApi(auth.context)
@@ -65,7 +65,7 @@ def create_product(auth, delete_product) -> Iterator[str]:
     Assertion.assert_http_ok("Verify the product is created.", _response)
     _product_id = _response.json()["productId"]
     delete_product.append(_product_id)
-    yield _product_id
+    return _product_id
 
 
 @pytest.fixture
@@ -92,4 +92,3 @@ def delete_product(auth, request) -> Iterator[list[str]]:
                                f"Status: {_response.status}, Response: {_response.text()}")
         except PlaywrightError as _error:
             logger.warning(f"Cleanup: could not delete product {_product_id}: {_error}")
-            continue

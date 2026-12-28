@@ -38,7 +38,7 @@ def init_context(playwright: Playwright, request):
     try:
         _context.close()
     except PlaywrightError as _error:
-        logger.warning(f"Could not close the browser context:{_error}")
+        logger.warning(f"Could not close the browser context: {_error}")
     try:
         _browser.close()
     except PlaywrightError as _error:
@@ -66,7 +66,7 @@ def _reset_page(context: BrowserContext, page: Page):
     """
     Reset the shared tab so the next test starts clean.
     A failed reset is logged as a warning and the tab is closed, so the next test gets a new one;
-    it never fails the test
+    it never fails the test.
 
     Args:
         context (BrowserContext): Browser context coming from init_page.
