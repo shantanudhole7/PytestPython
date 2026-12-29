@@ -1,14 +1,20 @@
 import base64
-import os, re, pytest, logging
+import logging
+import os
+import re
 from datetime import datetime
+
+import pytest
+
 from config.config import BASEURL, PRACTICEURL
+from utils.test_type import get_test_type
 
 # Single logger for the whole framework. Import it everywhere with: from fixtures.logging_fixture import logger
 # Output format and levels are configured in pytest.ini.
 logger = logging.getLogger("automation")
 _REPORT_DIR = "reports"
 _DATE_TIME = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-_RUN_DIR = f"reports/{_DATE_TIME}"
+_RUN_DIR = f"{_REPORT_DIR}/{_DATE_TIME}"
 _SCREENSHOT_DIR = f"{_RUN_DIR}/screenshots"
 
 
@@ -48,12 +54,7 @@ def pytest_runtest_makereport(item, call):
     setattr(item, f"rep_{_report.when}", _report)
     _marker = item.get_closest_marker("description")
     _report.description = _marker.args[0] if _marker else ""
-    if item.get_closest_marker("api"):
-        _report.test_type = "API"
-    elif item.get_closest_marker("ui"):
-        _report.test_type = "UI"
-    else:
-        _report.test_type = "API" if "tests/api" in item.nodeid else "UI"
+    _report.test_type = get_test_type(item)
 
     if _report.when == "setup" and _report.failed:
         logger.error(f"SETUP FAILED | {item.name} | {call.excinfo.value}")
@@ -143,13 +144,16 @@ def attach_page_listeners(page):
     page.on("pageerror", lambda error: logger.warning(f"Page JavaScript error: {error}"))
 
 
-def save_failure_screenshots(context, test_name: str):
+def save_failure_screenshots(context, test_name: str) -> list[bytes]:
     """
     Save a full-page screenshot of every open tab and log each path.
 
     Args:
         context: Browser context whose tabs are captured.
         test_name: Name of the failed test, used in the file names.
+
+    Returns:
+        list[bytes]: the PNG bytes of each tab that could be captured.
     """
     os.makedirs(_SCREENSHOT_DIR, exist_ok=True)
     _safe_name = re.sub(r"[^\w\-\[\]]", "_", test_name)
@@ -158,7 +162,7 @@ def save_failure_screenshots(context, test_name: str):
         _path = f"{_SCREENSHOT_DIR}/{_safe_name}_{_index}.png"
         try:
             _images.append(_page.screenshot(path=_path, full_page=True))
-            logger.error(f"Screenshot saved: {_path}")
-        except Exception as error:
-            logger.warning(f"Could not save screenshot for tab {_index}: {error}")
+            logger.info(f"Screenshot saved: {_path}")
+        except Exception as _error:
+            logger.warning(f"Could not save screenshot for tab {_index}: {_error}")
     return _images

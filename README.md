@@ -75,6 +75,7 @@ PytestPython/
 │   ├── api/test_<name>_api.py      # API tests
 │   └── ui/test_<page_name>.py      # UI tests
 ├── utils/Assertions/assertion.py   # Assertion: logger_info / logger_error (PASS/FAIL lines), assert_equal_logger
+├── utils/test_type.py              # get_test_type: Convention, API or UI, for the report and the log
 ├── reports/                        # Created per run: html/, log/, screenshots/
 ├── reporting-labs/                 # Latest reporting-labs report: index.html, report.pdf, report.json
 ├── .env                            # Secrets only: API login and email account (never commit)
@@ -331,7 +332,9 @@ reports/2026-10-17_20-30-05/
 ```
 
 The HTML report shows the Environment (base URLs, browser, test type), a Description column from the
-`description` marker and a Test Type column (UI or API). Failure screenshots are also embedded in the report.
+`description` marker and a Test Type column (UI, API or Convention). The Environment's test type lists every type
+that ran (e.g. "API + UI Tests"), and the browser appears only when UI tests ran. Failure screenshots are also
+embedded in the report.
 
 reporting-labs writes the latest interactive report and its PDF to `reporting-labs/`. It reads the test
 priority, owner and feature from a one-line docstring on each test:
