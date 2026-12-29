@@ -59,7 +59,7 @@ class TestE2EScenarioPage(BaseTest):
         assert_displayed("Verify that Back Home Button Displayed", _checkout_complete_page.btn_back_home)
 
     @pytest.mark.description("Verify Error messages on Checkout page.")
-    @pytest.mark.parametrize("_first_name,_last_name, _zip_code, _error_text",
+    @pytest.mark.parametrize("_first_name, _last_name, _zip_code, _error_text",
                              [("", LAST_NAME, ZIP_POSTAL_CODE, FIRST_NAME_ERROR_MESSAGE),
                               (FIRST_NAME, "", ZIP_POSTAL_CODE, LAST_NAME_ERROR_MESSAGE),
                               (FIRST_NAME, LAST_NAME, "", ZIP_POSTAL_CODE_ERROR_MESSAGE)],
@@ -75,4 +75,4 @@ class TestE2EScenarioPage(BaseTest):
 
         log_information("Verify Error message for scenario on keeping field empty")
         assert_text("Verify checkout error when a required field is empty", checkout_information_page.alert_error,
-                    _error_text, )
+                    _error_text)
