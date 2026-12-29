@@ -4,6 +4,7 @@ Retry failed tests at the end of the run, in their original order.
 Every test runs once first. A test that fails (in setup or in the test itself) is reported as RERUN
 and queued; once all tests have run, the queued tests run again in collection order. A test that
 passes on retry counts as passed; one that fails its last retry counts as failed.
+Tests marked no_retry are never retried (for deterministic checks such as the convention tests).
 
 Number of retries: [execution] retries in config.ini, or --retries N for one run (0 turns it off).
 """
@@ -70,7 +71,9 @@ def pytest_runtestloop(session):
         for _item in _queued:
             _item.stash[_QUEUED] = False
             _item.stash[_ATTEMPT] = _item.stash.get(_ATTEMPT, 0) + 1
-            _item._initrequest()  # fresh fixture request, as pytest-rerunfailures does
+            # Fresh fixture request, as pytest-rerunfailures does. _initrequest is a private pytest API,
+            # so a pytest upgrade may break it.
+            _item._initrequest()
         _run_items(session, _queued)
     return True
 
@@ -105,6 +108,8 @@ def pytest_runtest_makereport(item, call):
     """
     _outcome = yield
     _report = _outcome.get_result()
+    if item.get_closest_marker("no_retry"):
+        return  # deterministic test: a retry can't change the result
     if _report.when in ("setup", "call") and _report.failed and not hasattr(_report, "wasxfail"):
         _attempt = item.stash.get(_ATTEMPT, 0)
         _max = _max_retries(item.config)
