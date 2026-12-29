@@ -56,6 +56,8 @@ report code.
 - `tests/conventions/` convention tests (`test_convention.py`) and `file_reader.py`, which finds and parses the UI and
   API test files with `ast`
 - `utils/Assertions/assertion.py` PASS/FAIL logging
+- `utils/test_type.py` `get_test_type(item)`: "Convention", "API" or "UI" (marker first, then folder), used by the
+  report and logging fixtures
 - `.github/workflows/ai-review.yml` AI review of every pull request (see Gotchas); `.github/CODEOWNERS` code owner;
   `.github/pull_request_template.md` the pull request description sections GitHub pre-fills
 - Generated, never edit: `reports/<timestamp>/`, `reporting-labs/`, `reporting-labs.history.json`

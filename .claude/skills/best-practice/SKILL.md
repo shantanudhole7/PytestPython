@@ -55,7 +55,8 @@ PytestPython/
 │   └── ui/
 │       └── test_<page_name>.py   # UI test files, e.g. test_login_page.py
 ├── utils/
-│   └── Assertions/               # Assertion: logger_info / logger_error (PASS/FAIL lines)
+│   ├── Assertions/               # Assertion: logger_info / logger_error (PASS/FAIL lines)
+│   └── test_type.py              # get_test_type: Convention, API or UI
 ├── .env                          # Secrets only: API login, email account (never commit)
 ├── conftest.py                   # Root conftest: registers fixtures from fixtures/
 └── pytest.ini                    # Markers, report options, logging
