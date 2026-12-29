@@ -4,12 +4,17 @@ import re
 from pathlib import Path
 import pytest
 from pytest_metadata.plugin import metadata_key
-from config.config import BASEURL, PRACTICEURL, APIBASEURL, REPORTLOGO, REPORTTABTITLE
+from config.config import BASEURL, PRACTICEURL, APIBASEURL, REPORTLOGO, REPORTTABTITLE, WEBFORMURL
 from utils.test_type import get_test_type
 
 # Environment entries added by pytest-metadata that should not appear in the report.
 _HIDDEN_METADATA = ["Platform", "JAVA_HOME", "Plugins", "Python", "Packages", "Base URL"]
 _LOGO_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+_FIXTURE_URLS = {
+    "login_page": ("UI BASE URL", BASEURL),
+    "navigate_url": ("PRACTICE URL", PRACTICEURL),
+    "practice_page": ("WEB FORM URL", WEBFORMURL)
+}
 
 
 def pytest_collection_finish(session):
@@ -34,10 +39,9 @@ def pytest_collection_finish(session):
 
     if "API" in _types:
         _metadata["API BASE URL"] = APIBASEURL
-    if "login_page" in _fixtures:
-        _metadata["UI BASE URL"] = BASEURL
-    if "navigate_url" in _fixtures:
-        _metadata["PRACTICE URL"] = PRACTICEURL
+    for _fixture, (_label, _url) in _FIXTURE_URLS.items():
+        if _fixture in _fixtures:
+            _metadata[_label] = _url
     _metadata["Test Type"] = f"{' + '.join(sorted(_types))} Tests"
     if "UI" in _types:
         _metadata["Browser"] = session.config.getoption("--web-browser")
@@ -109,4 +113,6 @@ def pytest_unconfigure(config):
                        lambda _match: f'<div class="pp-brand"><img class="pp-logo" src="{_src}" alt="">'
                                       f'{_match.group(1)}</div>',
                        _html, count=1, flags=re.S)
+    elif _logo:
+        config.get_terminal_writer().line(f"report logo: not used ({_logo} is missing or not .svg/.png/.jpg)")
     _report.write_text(_html, encoding="utf-8")

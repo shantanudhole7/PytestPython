@@ -1,6 +1,11 @@
 import base64
-import os, re, pytest, logging
+import logging
+import os
+import re
 from datetime import datetime
+
+import pytest
+
 from config.config import BASEURL, PRACTICEURL
 from utils.test_type import get_test_type
 
@@ -139,13 +144,16 @@ def attach_page_listeners(page):
     page.on("pageerror", lambda error: logger.warning(f"Page JavaScript error: {error}"))
 
 
-def save_failure_screenshots(context, test_name: str):
+def save_failure_screenshots(context, test_name: str) -> list[bytes]:
     """
     Save a full-page screenshot of every open tab and log each path.
 
     Args:
         context: Browser context whose tabs are captured.
         test_name: Name of the failed test, used in the file names.
+
+    Returns:
+        list[bytes]: the PNG bytes of each tab that could be captured.
     """
     os.makedirs(_SCREENSHOT_DIR, exist_ok=True)
     _safe_name = re.sub(r"[^\w\-\[\]]", "_", test_name)
