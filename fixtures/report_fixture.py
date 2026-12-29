@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from pytest_metadata.plugin import metadata_key
 from config.config import BASEURL, PRACTICEURL, APIBASEURL, REPORTLOGO, REPORTTABTITLE
+from utils.test_type import get_test_type
 
 # Environment entries added by pytest-metadata that should not appear in the report.
 _HIDDEN_METADATA = ["Platform", "JAVA_HOME", "Plugins", "Python", "Packages", "Base URL"]
@@ -28,7 +29,7 @@ def pytest_collection_finish(session):
     if not session.items:
         return
 
-    _types = {test_type(_item) for _item in session.items}
+    _types = {get_test_type(_item) for _item in session.items}
     _fixtures = {_name for _item in session.items for _name in _item.fixturenames}
 
     if "API" in _types:
@@ -41,22 +42,6 @@ def pytest_collection_finish(session):
     if "UI" in _types or "login_page" in _fixtures or "navigate_url" in _fixtures:
         _metadata["Browser"] = session.config.getoption("--web-browser")
 
-
-def test_type(item) -> str:
-    """
-    Return "API" or "UI" for a test: from its ui/api marker, or from its folder when it has neither.
-
-    Args:
-        item: pytest test item.
-
-    Returns:
-        str: "API" or "UI".
-    """
-    if item.get_closest_marker("api"):
-        return "API"
-    if item.get_closest_marker("ui"):
-        return "UI"
-    return "API" if "tests/api" in item.nodeid.replace("\\", "/") else "UI"
 
 def pytest_html_report_title(report):
     """

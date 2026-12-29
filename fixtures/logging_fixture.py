@@ -2,6 +2,7 @@ import base64
 import os, re, pytest, logging
 from datetime import datetime
 from config.config import BASEURL, PRACTICEURL
+from utils.test_type import get_test_type
 
 # Single logger for the whole framework. Import it everywhere with: from fixtures.logging_fixture import logger
 # Output format and levels are configured in pytest.ini.
@@ -48,12 +49,7 @@ def pytest_runtest_makereport(item, call):
     setattr(item, f"rep_{_report.when}", _report)
     _marker = item.get_closest_marker("description")
     _report.description = _marker.args[0] if _marker else ""
-    if item.get_closest_marker("api"):
-        _report.test_type = "API"
-    elif item.get_closest_marker("ui"):
-        _report.test_type = "UI"
-    else:
-        _report.test_type = "API" if "tests/api" in item.nodeid else "UI"
+    _report.test_type = get_test_type(item)
 
     if _report.when == "setup" and _report.failed:
         logger.error(f"SETUP FAILED | {item.name} | {call.excinfo.value}")
