@@ -30,7 +30,7 @@ report code.
   `python -m playwright install`.
 - Run every command from the `PytestPython` folder so `pytest.ini` and `conftest.py` are picked up.
 - Retries: failed tests are retried after the whole run (`[execution] retries` in `config.ini`); `--retries N` for one
-  run, `--retries 0` to turn off
+  run, `--retries 0` to turn off. Tests marked `no_retry` (the convention tests) are never retried.
 
 ## Commands
 
@@ -42,7 +42,7 @@ report code.
 - Email the report for one run: `--send-email`
 - No report email for one run: `--no-email` (wins over `--send-email` and `config.ini`); use it for runs that don't
   need the report emailed, e.g. a single test while developing
-- Convention tests (no browser, no API): `python -m pytest tests/conventions --no-email --retries 0`
+- Convention tests (no browser, no API): `python -m pytest tests/conventions --no-email`
 
 ## Layout
 
@@ -76,7 +76,8 @@ report code.
 - Every test has: `@pytest.mark.description("Verify ...")`, `ui` or `api`, one severity marker (`blocker`/`critical`/
   `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`
   with a priority from P1 to P5. Convention tests (`tests/conventions/`) follow the same format, with the
-  `convention` marker instead of `ui`/`api`; the convention rules check `tests/ui/` and `tests/api/` only.
+  `convention` marker instead of `ui`/`api`, and `no_retry` on the class (a retry can't change a static check);
+  the convention rules check `tests/ui/` and `tests/api/` only.
 - New markers must be registered in `pytest.ini` (`--strict-markers` is on).
 - `config.ini` values are written without quotes.
 
@@ -108,6 +109,8 @@ report code.
   `logger` calls print nothing and miss the `.log` file. Print status lines with `config.get_terminal_writer().line()`.
 - A failed test is reported as RERUN and retried only after all tests have run, with fresh fixtures (new browser, new
   API login). Code that depends on test order or shared state must survive a test running again at the end.
+- The retry plugin (`fixtures/retry_fixture.py`) calls pytest's private `_initrequest()`: after a pytest upgrade,
+  check that a failing test is still retried.
 - Every pull request that changes code (`tests/`, `pages/`, `api/`, `pojo/`, `fixtures/`, `utils/`, `data/`, `config/`,
   `conftest.py`, `pytest.ini`) gets an AI review: `/test-review` on the changed files, posted by `github-actions[bot]`
   as inline comments plus one summary with the verdict. It is advisory: the tests and the code owner's review decide.
@@ -119,8 +122,8 @@ report code.
 - The review reads CLAUDE.md and the skills from the PR's branch: a changed rule applies in CI only once pushed.
 - A `.py` file in `tests/ui/` or `tests/api/` not named `test_*.py` is never run by pytest; the convention tests
   report it.
-- Run convention tests with `--retries 0`: the retry plugin reruns failures after the whole run, and PyCharm's test
-  runner then miscounts the results (the reporting-labs report stays correct).
+- Convention tests are marked `no_retry`, so the retry plugin never reruns them: a retry can't change a static
+  check's result, and reruns made PyCharm's test runner miscount the results.
 - Python imports a module once per console session: restart the Python Console after editing a module you test
   there, or the old version keeps running.
 

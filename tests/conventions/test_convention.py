@@ -14,6 +14,7 @@ LAYER_MARKERS = {"ui", "api"}
 SEVERITY_MARKERS = {"blocker", "critical", "major", "minor", "trivial"}
 
 
+@pytest.mark.no_retry
 class TestConvention(BaseTest):
 
     @pytest.mark.description("Verify every test has a description, exactly one layer and one severity marker.")
