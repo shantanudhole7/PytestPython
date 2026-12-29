@@ -9,7 +9,7 @@ from utils.test_type import get_test_type
 logger = logging.getLogger("automation")
 _REPORT_DIR = "reports"
 _DATE_TIME = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-_RUN_DIR = f"reports/{_DATE_TIME}"
+_RUN_DIR = f"{_REPORT_DIR}/{_DATE_TIME}"
 _SCREENSHOT_DIR = f"{_RUN_DIR}/screenshots"
 
 
@@ -154,7 +154,7 @@ def save_failure_screenshots(context, test_name: str):
         _path = f"{_SCREENSHOT_DIR}/{_safe_name}_{_index}.png"
         try:
             _images.append(_page.screenshot(path=_path, full_page=True))
-            logger.error(f"Screenshot saved: {_path}")
-        except Exception as error:
-            logger.warning(f"Could not save screenshot for tab {_index}: {error}")
+            logger.info(f"Screenshot saved: {_path}")
+        except Exception as _error:
+            logger.warning(f"Could not save screenshot for tab {_index}: {_error}")
     return _images

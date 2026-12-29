@@ -38,8 +38,8 @@ def pytest_collection_finish(session):
         _metadata["UI BASE URL"] = BASEURL
     if "navigate_url" in _fixtures:
         _metadata["PRACTICE URL"] = PRACTICEURL
-    _metadata["Test Type"] = "All Tests (API + UI)" if _types == {"API", "UI"} else f"{_types.pop()} Tests"
-    if "UI" in _types or "login_page" in _fixtures or "navigate_url" in _fixtures:
+    _metadata["Test Type"] = f"{' + '.join(sorted(_types))} Tests"
+    if "UI" in _types:
         _metadata["Browser"] = session.config.getoption("--web-browser")
 
 
@@ -55,26 +55,25 @@ def pytest_html_results_table_header(cells):
     Add a Description column to the results table.
     """
     cells.insert(2, "<th>Description</th>")
-    for i, cell in enumerate(cells):
-        if "Links" in cell:
-            cells[i] = "<th>Test Type</th>"
+    for _index, _cell in enumerate(cells):
+        if "Links" in _cell:
+            cells[_index] = "<th>Test Type</th>"
 
 
 def pytest_html_results_table_row(report, cells):
     """
-    Shorten the Test column to Class::test (without the file path) and fill the Description column.
+    Shorten the Test column to Class::test (without the file path), fill the Test Type column (from the Links
+    cell) and the Description column.
 
     Example: tests/ui/test_login_page.py::TestLoginPage::test_login_shows_error[locked_user]
              becomes TestLoginPage::test_login_shows_error[locked_user]
     """
-    for i, cell in enumerate(cells):
-        if "col-links" in cell:
-            cells[i] = f'<td class="col-test-type">{getattr(report, "test_type", "")}</td>'
     _short_name = report.nodeid.split("::", 1)[-1]
     for _index, _cell in enumerate(cells):
-        if 'class="col-testId"' in _cell:
+        if "col-links" in _cell:
+            cells[_index] = f'<td class="col-test-type">{getattr(report, "test_type", "")}</td>'
+        elif 'class="col-testId"' in _cell:
             cells[_index] = f'<td class="col-testId">{html.escape(_short_name)}</td>'
-            break
     cells.insert(2, f"<td>{html.escape(getattr(report, 'description', ''))}</td>")
 
 
