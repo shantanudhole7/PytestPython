@@ -76,7 +76,8 @@ report code.
 - Every test has: `@pytest.mark.description("Verify ...")`, `ui` or `api`, one severity marker (`blocker`/`critical`/
   `major`/`minor`/`trivial`), and the reporting-labs docstring `"""@priority P1 @owner Shantanu @feature <area>"""`
   with a priority from P1 to P5. Convention tests (`tests/conventions/`) follow the same format, with the
-  `convention` marker instead of `ui`/`api`; the convention rules check `tests/ui/` and `tests/api/` only.
+  `convention` marker instead of `ui`/`api`, and `no_retry` on the class (a retry can't change a static check);
+  the convention rules check `tests/ui/` and `tests/api/` only.
 - New markers must be registered in `pytest.ini` (`--strict-markers` is on).
 - `config.ini` values are written without quotes.
 
