@@ -6,7 +6,7 @@ from tests.base_test import BaseTest, log_information, assert_equal, assert_text
 
 
 class TestAlertPage(BaseTest):
-    PROMPT_NAME = 'Shantanu'
+    PROMPT_NAME = "Test prompt name"
     ALERT_MESSAGE = 'Hi there, pal!'
     CONFIRM_MESSAGE = "OK or Cancel, which will it be?"
     CONFIRM_MESSAGE_OK = 'OK it is!'

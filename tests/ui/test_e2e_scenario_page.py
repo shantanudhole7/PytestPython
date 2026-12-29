@@ -6,9 +6,9 @@ from tests.base_test import BaseTest, log_information, assert_text, assert_displ
 
 
 class TestE2EScenarioPage(BaseTest):
-    FIRST_NAME = "Shantanu"
-    LAST_NAME = "Dhole"
-    ZIP_POSTAL_CODE = "411057"
+    FIRST_NAME = "Test first name"
+    LAST_NAME = "Test last name"
+    ZIP_POSTAL_CODE = "00000"
     SUCCESS_MESSAGE = "Thank you for your order!"
     FIRST_NAME_ERROR_MESSAGE = "Error: First Name is required"
     LAST_NAME_ERROR_MESSAGE = "Error: Last Name is required"
